@@ -68,12 +68,16 @@ export PATH="$HOME/shell-config/executable:$PATH"
 cache_completion "shell-config completion-script" "shell-config" 120
 
 function shell-doctor() {
-    chmod -R 755 $(compaudit)
-    autoload -Uz compinit
-    grant_permissions "$HOME/shell-config/zsh"
-    grant_permissions "$HOME/shell-config/executable"
-    grant_permissions "$HOME/shell-config/downloads"
-    grant_permissions "$HOME/shell-config/assets"
+    local failed=0 dir
+
+    # init unpacks only zsh/, so the other folders may not exist yet
+    for dir in zsh executable downloads assets; do
+        if [ -d "$HOME/shell-config/$dir" ]; then
+            grant_permissions "$HOME/shell-config/$dir" || failed=1
+        fi
+    done
+
+    return $failed
 }
 
 # fix permissions if needed
