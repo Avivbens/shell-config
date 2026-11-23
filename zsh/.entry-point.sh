@@ -7,10 +7,6 @@ export TERMINAL_INSTANCE_ID=$(date +%s)
 source "$HOME/shell-config/zsh/.utils.sh"
 
 
-# compinit and completions
-autoload -Uz compinit
-compinit
-
 # Homebrew paths
 BROW="/usr/local/Homebrew/bin/brew"
 BREW="/opt/homebrew/bin/brew"
@@ -31,6 +27,27 @@ fi
 if [ -f "$BREW" ]; then
     eval "$($BREW shellenv)"
 fi
+
+# Autocomplete
+# only if zsh-completions installed via Homebrew
+if [ -d "$BREW_PERFIX/share/zsh-completions" ]; then
+    FPATH="$BREW_PERFIX/share/zsh-completions:$FPATH"
+fi
+
+# only if zsh-completions installed via legacy Homebrew
+if [ -d "$BROW_PERFIX/share/zsh-completions" ]; then
+    FPATH=$BROW_PERFIX/share/zsh-completions:$FPATH
+fi
+
+# compinit and completions - after every fpath change above, or Homebrew's completions never register
+autoload -Uz compinit compaudit
+# compinit -i drops insecure folders with their completions, so lift group and world write from the ones this user owns first
+insecure_fpath=(${(f)"$(compaudit 2>/dev/null)"})
+if (( ${#insecure_fpath} )); then
+    chmod go-w $insecure_fpath 2>/dev/null
+fi
+unset insecure_fpath
+compinit -i
 
 # NVM
 export NVM_DIR="$HOME/.nvm"
@@ -59,12 +76,6 @@ function shell-doctor() {
     grant_permissions "$HOME/shell-config/assets"
 }
 
-# check if need to fix compaudit
-if compaudit | grep -q .; then
-    printf "\n\033[1;33mWARNING: shell-config permissions are not correct, fixing...\033[0m\n"
-    shell-doctor
-fi
-
 # fix permissions if needed
 if find $HOME/shell-config/zsh -type d ! -perm 770 -print -quit | grep -q .; then
     echo -e "\n\033[1;33mWARNING: shell-config permissions & initialization are not correct, fixing...\033[0m\n"
@@ -91,17 +102,6 @@ sourceIf "$BROW_PERFIX/share/google-cloud-sdk/completion.zsh.inc"
 # Autosuggest
 sourceIf "$BREW_PERFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 sourceIf "$BROW_PERFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
-
-# Autocomplete
-# only if zsh-completions installed via Homebrew
-if [ -f "$BREW_PERFIX/share/zsh-completions" ]; then
-    FPATH="$BREW_PERFIX/share/zsh-completions:$FPATH"
-fi
-
-# only if zsh-completions installed via legacy Homebrew
-if [ -f "$BROW_PERFIX/share/zsh-completions" ]; then
-    FPATH=$BROW_PERFIX/share/zsh-completions:$FPATH
-fi
 
 # Colored correct code
 sourceIf "$BREW_PERFIX/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
