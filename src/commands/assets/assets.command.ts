@@ -16,6 +16,7 @@ import {
     ASK_FOR_PROFILE_NAME_PROMPT,
     SELECT_ACTION_PROMPT,
 } from './config/inputs.config'
+import { activateGitProfile } from './git-profile'
 import { linkProfile } from './link-profile'
 import { ReplacementTemplate } from './template-handle/models/replacement.enum'
 import { replaceInTemplate } from './template-handle/replace-in-template'
@@ -119,7 +120,10 @@ export class AssetsCommand extends CommandRunner {
                         encoding: 'utf-8',
                     })
 
-                    await linkProfile(filePath, join(homedir(), '.gitconfig'))
+                    const migrationNotice = await activateGitProfile(profileName, homedir())
+                    if (migrationNotice) {
+                        this.logger.warn(migrationNotice)
+                    }
 
                     break
                 }
