@@ -10,7 +10,7 @@ permissions:
 jobs:
     PR-checks:
         # https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/using-self-hosted-runners-in-a-workflow
-        runs-on: ubuntu-latest
+        runs-on: macos-latest
         name: PR Health Checks 🐛
         steps:
             - name: 📀 Checkout
@@ -21,6 +21,10 @@ jobs:
 
             - name: 🧪 Check out repository code
               uses: ./.github/workflows/health-check
+
+            # pkg runs the x64 Node to build the x64 bytecode, so the arm64 runner needs Rosetta
+            - name: 🧬 Install Rosetta
+              run: sudo softwareupdate --install-rosetta --agree-to-license
 
             - name: 🧪 Check pack script
               run: pnpm run pack $(jq -r .version package.json)
