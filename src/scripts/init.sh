@@ -14,18 +14,13 @@ function grant_permissions(){
 echo -e "\e[33mInstall Xcode Command Line Tools\e[0m"
 softwareupdate -i "Command Line Tools for Xcode-13.3" --agree-to-license
 
-grant_permissions "$HOME/Desktop"
-
 mkdir -p "$HOME/.gitprofiles"
 grant_permissions "$HOME/.gitprofiles"
 
 mkdir -p "$HOME/.npmrcs"
 grant_permissions "$HOME/.npmrcs"
 
-grant_permissions "/usr/local" || {}
-grant_permissions "/Library/Caches" || {}
-
-mkdir "$HOME/.nvm"
+mkdir -p "$HOME/.nvm"
 grant_permissions "$HOME/.nvm"
 
 mkdir -p "$HOME/shell-config/downloads"
@@ -60,9 +55,6 @@ rm -rf "$HOME/shell-config/downloads/bin"
 # link the downloaded file to entry point
 ln -f "$HOME/shell-config/downloads/$filename" "$HOME/shell-config/executable/shell-config" || fail "link"
 
-# allow apps from anywhere - avoid certificate issues
-sudo spctl --master-disable
-
 # Rosetta runs the Intel-only apps in the install catalog
 if [ "$release_arch" = "arm64" ]; then
   softwareupdate --install-rosetta --agree-to-license
@@ -71,8 +63,5 @@ fi
 "$HOME/shell-config/executable/shell-config" init || fail "init"
 
 grant_permissions "$HOME/shell-config"
-
-# disallow apps from anywhere
-sudo spctl --master-enable
 
 osascript -e 'tell app "Terminal" to do script "cd"'
