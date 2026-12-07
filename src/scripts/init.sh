@@ -1,5 +1,11 @@
 #! /usr/bin/env zsh
 
+# stop at the first failed step, so init never runs on a half-installed CLI
+fail() {
+  echo "shell-config install failed: $1" >&2
+  exit 1
+}
+
 function grant_permissions(){
   sudo chown -R "$USER":admin "$1"
   sudo chmod -R 770 "$1"
@@ -35,13 +41,15 @@ else
 fi
 
 # download the CLI
-curl -fsSL "https://api.github.com/repos/Avivbens/shell-config/releases/latest" \
-| grep "browser_download_url.*shell-config-darwin-$release_arch-v.*\.zip" \
-| cut -d : -f 2,3 \
-| xargs curl -fsSL -A "Mozilla/5.0" -o "$HOME/shell-config/downloads/cli-update.zip"
+release_json="$(curl -fsSL "https://api.github.com/repos/Avivbens/shell-config/releases/latest")" || fail "release lookup"
+download_url="$(echo "$release_json" | grep "browser_download_url.*shell-config-darwin-$release_arch-v.*\.zip" | cut -d '"' -f 4)"
+if [ -z "$download_url" ]; then
+  fail "release asset"
+fi
 
+curl -fsSL -A "Mozilla/5.0" -o "$HOME/shell-config/downloads/cli-update.zip" "$download_url" || fail "download"
 
-unzip "$HOME/shell-config/downloads/cli-update.zip" -d "$HOME/shell-config/downloads"
+unzip "$HOME/shell-config/downloads/cli-update.zip" -d "$HOME/shell-config/downloads" || fail "unzip"
 filename="$(basename $HOME/shell-config/downloads/bin/*)"
 mv "$HOME/shell-config/downloads/bin/$filename" "$HOME/shell-config/downloads/$filename"
 
@@ -50,7 +58,7 @@ rm -rf "$HOME/shell-config/downloads/bin"
 
 
 # link the downloaded file to entry point
-ln -f "$HOME/shell-config/downloads/$filename" "$HOME/shell-config/executable/shell-config"
+ln -f "$HOME/shell-config/downloads/$filename" "$HOME/shell-config/executable/shell-config" || fail "link"
 
 # allow apps from anywhere - avoid certificate issues
 sudo spctl --master-disable
@@ -60,7 +68,7 @@ if [ "$release_arch" = "arm64" ]; then
   softwareupdate --install-rosetta --agree-to-license
 fi
 
-$HOME/shell-config/executable/shell-config init
+"$HOME/shell-config/executable/shell-config" init || fail "init"
 
 grant_permissions "$HOME/shell-config"
 
