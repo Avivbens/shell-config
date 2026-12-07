@@ -48,7 +48,8 @@
         "ora": "^5.4.1",
         "reflect-metadata": "^0.2.2",
         "rxjs": "^7.8.2",
-        "semver": "^7.8.6"
+        "semver": "^7.8.6",
+        "zod": "^4.6.7"
     },
     "devDependencies": {
         "@commitlint/cli": "^21.2.4",
