@@ -1,9 +1,7 @@
 import { Command, CommandRunner, Option } from 'nest-commander'
 import { exit } from 'node:process'
-import { InstallCommand } from '@commands/install/install.command'
 import { execPromise } from '@common/utils'
-import { LoggerService } from '@nestjs/common'
-import { InjectLogger } from '@services/logger'
+import { InjectLogger, LoggerService } from '@services/logger'
 import { HOMEPAGE_URL, RELEASE_NOTES_URL } from './config/cli-assets.config'
 import { IInfoCommandOptions } from './models/info.options'
 
@@ -13,7 +11,7 @@ import { IInfoCommandOptions } from './models/info.options'
     options: { isDefault: false },
 })
 export class InfoCommand extends CommandRunner {
-    constructor(@InjectLogger(InstallCommand.name) private readonly logger: LoggerService) {
+    constructor(@InjectLogger(InfoCommand.name) private readonly logger: LoggerService) {
         super()
     }
 
