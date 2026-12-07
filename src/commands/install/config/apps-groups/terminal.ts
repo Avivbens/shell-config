@@ -58,9 +58,9 @@ export const TERMINAL_APPS: Readonly<IAppSetup[]> = [
         description: 'Simplified and community-driven man pages',
         group: 'terminal',
         tags: ['productivity'],
-        openUrl: () => BREW_HOME('tldr'),
-        commands: () => [BREW_INSTALL('tldr')],
-        fallbackCommands: () => [BROW_INSTALL('tldr')],
+        openUrl: () => BREW_HOME('tlrc'),
+        commands: () => [BREW_INSTALL('tlrc')],
+        fallbackCommands: () => [BROW_INSTALL('tlrc')],
     },
     {
         name: 'Bat',
