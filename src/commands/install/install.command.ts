@@ -22,6 +22,7 @@ import { APPS_CONFIG_MAP } from './config/apps.config'
 import { MULTI_SELECT_APPS_PROMPT_V2 } from './config/multi-select-apps.config'
 import { HELP_BOX_MESSAGE, TASKS_CONFIG, defaultParallelCount, parseParallelCount } from './config/parallel.config'
 import { USER_TAGS_PROMPT } from './config/user-tags.config'
+import { runInstallSteps } from './install-steps'
 import { IInstallCommandOptions } from './models/install-command.options'
 
 interface IInstallState {
@@ -507,23 +508,7 @@ export class InstallCommand extends CommandRunner {
         try {
             try {
                 const parsedCommands = commands(ARCH)
-                let forceStop = false
-
-                for (const command of parsedCommands) {
-                    if (forceStop) {
-                        break
-                    }
-
-                    await execPromise(command).catch(async (err) => {
-                        this.logger.debug(
-                            `Error installApp app: ${name}, command failed: ${command}, error: ${err.stack}`,
-                        )
-
-                        await this.processInstallError(err)
-
-                        forceStop = true
-                    })
-                }
+                await runInstallSteps(parsedCommands, (error) => this.handleStepError(name, error))
             } catch (error) {
                 if (!fallbackCommands) {
                     throw error
@@ -532,23 +517,7 @@ export class InstallCommand extends CommandRunner {
                 this.logger.debug(`Installing ${name} with fallback commands`)
 
                 const parsedFallbackCommands = fallbackCommands(ARCH)
-                let forceStop = false
-
-                for (const command of parsedFallbackCommands) {
-                    if (forceStop) {
-                        break
-                    }
-
-                    await execPromise(command).catch(async (err) => {
-                        this.logger.debug(
-                            `Error installApp app: ${name}, fallback command failed: ${command}, error: ${err.stack}`,
-                        )
-
-                        await this.processInstallError(err)
-
-                        forceStop = true
-                    })
-                }
+                await runInstallSteps(parsedFallbackCommands, (error) => this.handleStepError(name, error))
             }
 
             this.installMap.set(name, true)
@@ -580,23 +549,7 @@ export class InstallCommand extends CommandRunner {
         try {
             try {
                 const parsedCommands = commands(ARCH)
-                let forceStop = false
-
-                for (const command of parsedCommands) {
-                    if (forceStop) {
-                        break
-                    }
-
-                    await execPromise(command).catch(async (err) => {
-                        this.logger.debug(
-                            `Error installApp2 app: ${name}, command failed: ${command}, error: ${err.stack}`,
-                        )
-
-                        await this.processInstallError(err)
-
-                        forceStop = true
-                    })
-                }
+                await runInstallSteps(parsedCommands, (error) => this.handleStepError(name, error))
             } catch (error) {
                 if (!fallbackCommands) {
                     throw error
@@ -605,23 +558,7 @@ export class InstallCommand extends CommandRunner {
                 this.logger.debug(`Installing ${name} with fallback commands`)
 
                 const parsedFallbackCommands = fallbackCommands(ARCH)
-                let forceStop = false
-
-                for (const command of parsedFallbackCommands) {
-                    if (forceStop) {
-                        break
-                    }
-
-                    await execPromise(command).catch(async (err) => {
-                        this.logger.debug(
-                            `Error installApp2 app: ${name}, fallback command failed: ${command}, error: ${err.stack}`,
-                        )
-
-                        await this.processInstallError(err)
-
-                        forceStop = true
-                    })
-                }
+                await runInstallSteps(parsedFallbackCommands, (error) => this.handleStepError(name, error))
             }
 
             this.installMap.set(name, true)
@@ -633,6 +570,11 @@ export class InstallCommand extends CommandRunner {
             this.logger.debug(`Error installApp2 root - app: ${name}, error: ${error.message}`)
             throw error
         }
+    }
+
+    private async handleStepError(appName: string, error: Error): Promise<void> {
+        this.logger.debug(`Install step failed - app: ${appName}, error: ${error.stack}`)
+        await this.processInstallError(error)
     }
 
     /**
