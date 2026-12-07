@@ -88,7 +88,7 @@ export const ASK_FOR_GIT_KEY_PROMPT = async (profileName: string): Promise<strin
         {
             type: 'input',
             name: 'key',
-            message: `Enter your git auth key from Github. \nYou can leave it empty and fill this out later under ~/.gitprofiles/${profileName}`,
+            message: `Enter your git signing key (a GPG key ID or an SSH key path).\nYou can leave it empty and fill this out later under ~/.gitprofiles/${profileName}`,
             default: '',
         },
     ])
