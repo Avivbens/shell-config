@@ -1,11 +1,13 @@
 /* eslint-disable no-useless-escape */
 import { Command, CommandRunner, Option } from 'nest-commander'
+import { spawn } from 'node:child_process'
 import { mkdir, readdir, rename, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { env } from 'node:process'
 import ora from 'ora'
+import { INIT_CHAIN } from '@commands/init-script/config/init-script.config'
+import { REDO_INIT_COMMAND_MESSAGE } from '@commands/init/config/init.config'
 import { getReleaseArch } from '@common/hardware'
-import { execFilePromise, execPromise } from '@common/utils'
+import { execFilePromise } from '@common/utils'
 import { CheckUpdateService } from '@services/check-update.service'
 import { InjectLogger, LoggerService } from '@services/logger'
 import { isLaunchable } from './config/launch-check'
@@ -15,7 +17,7 @@ import {
     DOWNLOADS_DIR,
     DOWNLOAD_ZIP_PATH,
     EXECUTABLE_PATH,
-    INIT_SCRIPT,
+    RELOAD_MESSAGE,
 } from './config/update-script.config'
 import type { IUpdateCommandOptions } from './models/update-command.options'
 
@@ -82,19 +84,37 @@ export class UpdateCommand extends CommandRunner {
             this.logger.debug(migrateMsg)
             await execFilePromise('ln', ['-f', binaryPath, EXECUTABLE_PATH])
 
-            const applyMsg = 'Apply changes...'
-            spinner.text = applyMsg
-            this.logger.debug(applyMsg)
-            this.logger.log('\nMight need to enter your password to apply changes.')
-            await execPromise(INIT_SCRIPT, { shell: env.SHELL })
-
-            const successMsg = 'Updated successfully!'
+            const successMsg = `Updated to ${release.tag_name}`
             this.logger.debug(successMsg)
             spinner.succeed(successMsg)
+
+            this.logger.log('\nMight need to enter your password to apply changes.')
+            const initExitCode = await this.runInit()
+            if (initExitCode !== 0) {
+                console.log(REDO_INIT_COMMAND_MESSAGE)
+            }
+
+            this.logger.log(RELOAD_MESSAGE)
         } catch (error) {
             this.logger.error(`Error UpdateCommand, Error: ${error.stack}`)
             spinner.fail('Failed to update')
         }
+    }
+
+    /** Init runs in the terminal that ran `update`, so it works in any terminal app. `-i` loads `.zshrc`, where `shell-doctor` lives */
+    private runInit(): Promise<number> {
+        return new Promise((settle) => {
+            const child = spawn('/bin/zsh', ['-i', '-c', INIT_CHAIN], { stdio: 'inherit' })
+
+            child.on('error', (error) => {
+                this.logger.debug(`Error runInit, error: ${error.stack}`)
+                settle(1)
+            })
+
+            child.on('close', (code) => {
+                settle(code ?? 1)
+            })
+        })
     }
 
     private async downloadAsset(url: string): Promise<void> {
