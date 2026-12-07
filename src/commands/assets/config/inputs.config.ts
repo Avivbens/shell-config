@@ -3,6 +3,23 @@ import { inquirer } from '@common/inquirer'
 import type { AvailableActionIds } from './ constants.config'
 import { AVAILABLE_ACTIONS } from './ constants.config'
 
+/** The name becomes a file in ~/.gitprofiles or ~/.npmrcs, beside the .active link */
+export function validateProfileName(value: string): true | string {
+    if (!value) {
+        return 'Please enter a name'
+    }
+
+    if (value.includes('/')) {
+        return 'A profile name cannot contain /'
+    }
+
+    if (value.startsWith('.')) {
+        return 'A profile name cannot start with .'
+    }
+
+    return true
+}
+
 export const ASK_FOR_PROFILE_NAME_PROMPT = async (): Promise<string> => {
     const { name } = await inquirer.prompt([
         {
@@ -10,14 +27,7 @@ export const ASK_FOR_PROFILE_NAME_PROMPT = async (): Promise<string> => {
             name: 'name',
             message: 'Enter the new profile name',
             default: '',
-            validate: (value: string): boolean | string => {
-                const errorMsg = 'Please enter a name'
-                if (!value) {
-                    return errorMsg
-                }
-
-                return true
-            },
+            validate: validateProfileName,
         },
     ])
 

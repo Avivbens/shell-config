@@ -1,6 +1,7 @@
 import { Command, CommandRunner } from 'nest-commander'
 import { mkdir, readdir, writeFile } from 'node:fs/promises'
-import { execPromise } from '@common/utils'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 import { CheckUpdateService } from '@services/check-update.service'
 import { InjectLogger, LoggerService } from '@services/logger'
 import type { AvailableActionIds } from './config/ constants.config'
@@ -15,6 +16,7 @@ import {
     ASK_FOR_PROFILE_NAME_PROMPT,
     SELECT_ACTION_PROMPT,
 } from './config/inputs.config'
+import { linkProfile } from './link-profile'
 import { ReplacementTemplate } from './template-handle/models/replacement.enum'
 import { replaceInTemplate } from './template-handle/replace-in-template'
 
@@ -77,7 +79,7 @@ export class AssetsCommand extends CommandRunner {
                         encoding: 'utf-8',
                     })
 
-                    await execPromise(`ln -fs ${filePath} "$HOME/.npmrc"`)
+                    await linkProfile(filePath, join(homedir(), '.npmrc'))
 
                     break
                 }
@@ -97,7 +99,7 @@ export class AssetsCommand extends CommandRunner {
                         encoding: 'utf-8',
                     })
 
-                    await execPromise(`ln -fs ${filePath} "$HOME/.npmrc"`)
+                    await linkProfile(filePath, join(homedir(), '.npmrc'))
 
                     break
                 }
@@ -117,7 +119,7 @@ export class AssetsCommand extends CommandRunner {
                         encoding: 'utf-8',
                     })
 
-                    await execPromise(`ln -fs ${filePath} "$HOME/.gitconfig"`)
+                    await linkProfile(filePath, join(homedir(), '.gitconfig'))
 
                     break
                 }
