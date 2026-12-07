@@ -1,4 +1,4 @@
-import { exec } from 'node:child_process'
+import { exec, execFile } from 'node:child_process'
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { promisify } from 'node:util'
@@ -43,6 +43,8 @@ export async function copyBundledAsset(path: string, target: string, logger: Log
 }
 
 export const execPromise = promisify(exec)
+
+export const execFilePromise = promisify(execFile)
 
 export const TELL_TERMINAL_EXECUTE_SCRIPT = (script: string) => `
 osascript -e '

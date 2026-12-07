@@ -1,0 +1,10 @@
+{
+    "tag_name": "v2.24.2",
+    "prerelease": false,
+    "assets": [
+        {
+            "name": "cli-v2.24.2.zip",
+            "browser_download_url": "https://github.com/Avivbens/shell-config/releases/download/v2.24.2/cli-v2.24.2.zip"
+        }
+    ]
+}
