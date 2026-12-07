@@ -1,3 +1,19 @@
+## [2.24.2](https://github.com/Avivbens/shell-config/compare/v2.24.1...v2.24.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **angular:** cache the completion script ([cc25836](https://github.com/Avivbens/shell-config/commit/cc258362a854e19c63a7e4303ef5a8505e0fb684))
+* **git:** hide the email reminder's error before git is configured ([d458b1e](https://github.com/Avivbens/shell-config/commit/d458b1ec1799c924f8ae0029faa78f018e25ef3a))
+* **github:** list only aliases that exist ([c49e75b](https://github.com/Avivbens/shell-config/commit/c49e75ba11574b49c00d3b9bf49399c28232496b))
+* **git:** load the vscode module only when it is installed ([5d8cedf](https://github.com/Avivbens/shell-config/commit/5d8cedfb0c8a758599f7f520b8731f7b3b1fad03))
+* **network:** keep watching when macOS hides the wifi name ([6970e8d](https://github.com/Avivbens/shell-config/commit/6970e8d3aa6371b9ce8c89a98579530dc0839fe7))
+* **python:** drop the stale python 3.9 path and the pyenv shadow ([4bd03ff](https://github.com/Avivbens/shell-config/commit/4bd03ffee1c38b7c832b5262141f2a7bd11f2754))
+* **shell:** let shell-doctor succeed when there is nothing to fix ([f9fdf6d](https://github.com/Avivbens/shell-config/commit/f9fdf6d7d91d62a30d50c3c0f5931d222472fafd))
+* **shell:** load completions after homebrew's paths ([49d368e](https://github.com/Avivbens/shell-config/commit/49d368e7e0f035a654721c068857810ef10c222d))
+* **shell:** register the list-on-cd hook without redefining add-zsh-hook ([31796b3](https://github.com/Avivbens/shell-config/commit/31796b32aa1b4ae87ddd2df82ddd3fc5fee3c58c))
+* **shell:** stop running rosetta homebrew and a full init at startup ([a9cc3ab](https://github.com/Avivbens/shell-config/commit/a9cc3abf0ae19ee6e87b9e34dfc998aa7ad8d20d))
+
 ## [2.24.1](https://github.com/Avivbens/shell-config/compare/v2.24.0...v2.24.1) (2026-11-23)
 
 

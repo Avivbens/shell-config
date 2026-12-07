@@ -1,6 +1,6 @@
 {
     "name": "shell-config",
-    "version": "2.24.1",
+    "version": "2.24.2",
     "private": false,
     "description": "CLI Tool for MacOS setup",
     "homepage": "https://github.com/Avivbens/shell-config#readme",
