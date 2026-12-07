@@ -1,6 +1,6 @@
 import { exec, execFile } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, realpath, stat, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import type { LoggerService } from '@services/logger/logger.service'
@@ -20,6 +20,24 @@ export function resolveBundledAsset(currentDirectory: string, assetPath: string)
     }
 
     return resolveBundledAsset(parent, assetPath)
+}
+
+async function getRealPath(path: string): Promise<string | undefined> {
+    try {
+        return await realpath(path)
+    } catch {
+        return undefined
+    }
+}
+
+export async function isSameFolder(first: string, second: string): Promise<boolean> {
+    const [firstReal, secondReal] = await Promise.all([getRealPath(first), getRealPath(second)])
+    const bothExist = firstReal !== undefined && secondReal !== undefined
+    if (!bothExist) {
+        return false
+    }
+
+    return firstReal === secondReal
 }
 
 /**

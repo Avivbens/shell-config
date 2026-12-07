@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import ora from 'ora'
 import { BASE_PATH } from '@common/constants'
 import { isAppleSilicon } from '@common/hardware'
-import { copyBundledAsset, execPromise, resolveBundledAsset } from '@common/utils'
+import { copyBundledAsset, execPromise, isSameFolder, resolveBundledAsset } from '@common/utils'
 import { CheckUpdateService } from '@services/check-update.service'
 import { InjectLogger, LoggerService } from '@services/logger'
 import {
@@ -130,15 +130,22 @@ export class InitCommand extends CommandRunner {
         try {
             this.logger.debug(`Unpacking bundled assets to ${BASE_PATH}`)
 
+            const zshPath = resolveBundledAsset(__dirname, 'zsh/')
+            const targetZshPath = `${BASE_PATH}/zsh`
+            const sameFolder = await isSameFolder(zshPath, targetZshPath)
+            // A build run from the live checkout would delete its own `zsh/extends` and then copy `zsh/` onto itself
+            if (sameFolder) {
+                this.logger.debug(`Bundled assets already live in ${targetZshPath}`)
+                spinner.succeed()
+                return true
+            }
+
             const disabledExtendsFilesMap: Record<string, string> = await this.getCurrentExtendsDirDisabledFilesMap()
 
             await mkdir(`${BASE_PATH}/zsh`, { recursive: true }).catch(() => {})
             await rm(`${BASE_PATH}/zsh/extends`, { recursive: true, force: true }).catch(() => {})
 
             this.logger.debug(`Copying bundled assets to ${BASE_PATH}`)
-
-            const zshPath = resolveBundledAsset(__dirname, 'zsh/')
-
             await copyBundledAsset(zshPath, `${BASE_PATH}/zsh`, this.logger)
 
             this.logger.debug(

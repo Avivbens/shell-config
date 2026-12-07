@@ -1,8 +1,8 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { resolveBundledAsset } from './utils'
+import { isSameFolder, resolveBundledAsset } from './utils'
 
 interface BundleTree {
     root: string
@@ -58,6 +58,47 @@ describe('utils', () => {
             const resolveMissing = () => resolveBundledAsset(worktree.initDirectory, 'missing-asset/')
 
             expect(resolveMissing).toThrow('Bundled asset not found: missing-asset/')
+        })
+    })
+
+    describe('isSameFolder', () => {
+        let parent: string
+        let folder: string
+        let link: string
+        let other: string
+
+        beforeAll(async () => {
+            parent = await mkdtemp(join(tmpdir(), 'same-folder-'))
+            folder = join(parent, 'zsh')
+            link = join(parent, 'zsh-link')
+            other = join(parent, 'other')
+            await mkdir(folder)
+            await mkdir(other)
+            await symlink(folder, link)
+        })
+
+        afterAll(async () => {
+            await rm(parent, { recursive: true, force: true })
+        })
+
+        it('should match a folder and a symlink to it', async () => {
+            const same = await isSameFolder(folder, link)
+
+            expect(same).toBe(true)
+        })
+
+        it('should not match two different folders', async () => {
+            const same = await isSameFolder(folder, other)
+
+            expect(same).toBe(false)
+        })
+
+        it('should not match a missing path', async () => {
+            const missing = join(parent, 'missing')
+
+            const same = await isSameFolder(missing, folder)
+
+            expect(same).toBe(false)
         })
     })
 })
