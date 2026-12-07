@@ -61,4 +61,4 @@ fi
 
 grant_permissions "$HOME/shell-config"
 
-osascript -e 'tell app "Terminal" to do script "cd"'
+echo "shell-config is installed. Open a new terminal tab to load it."
