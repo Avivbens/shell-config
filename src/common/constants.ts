@@ -10,8 +10,6 @@ export const BOOTSTRAP_UUID = randomUUID().slice(0, 8)
 
 export const PACKAGE_VERSION = packageJson.version
 
-export const CURL_COMMAND = `curl -fsSLk`
-
 export const BREW_NON_ERRORS: string[] = [
     `Error: It seems there is already an App at`,
     `the latest version is already installed`,

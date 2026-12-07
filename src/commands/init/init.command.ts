@@ -5,6 +5,7 @@ import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 import ora from 'ora'
 import { BASE_PATH } from '@common/constants'
+import { isAppleSilicon } from '@common/hardware'
 import { copyBundledAsset, execPromise, resolveBundledAsset } from '@common/utils'
 import { CheckUpdateService } from '@services/check-update.service'
 import { InjectLogger, LoggerService } from '@services/logger'
@@ -12,7 +13,8 @@ import {
     BREW_DIRECTORY,
     BREW_INSTALLATION_COMMAND,
     BROW_DIRECTORY,
-    BROW_INSTALLATION_COMMAND,
+    INTEL_HOMEBREW_MESSAGE,
+    planBrewSteps,
 } from './config/brew.config'
 import { REDO_INIT_COMMAND_MESSAGE } from './config/init.config'
 import { LINK_SHELL_COMMAND, LINK_SHELL_COMMAND_EXISTS } from './config/link-command.config'
@@ -179,48 +181,30 @@ export class InitCommand extends CommandRunner {
         spinner.start()
 
         try {
-            let brewExists: boolean = existsSync(BREW_DIRECTORY)
-            let browExists: boolean = existsSync(BROW_DIRECTORY)
+            const appleSilicon = isAppleSilicon()
+            const brewExists = existsSync(BREW_DIRECTORY)
+            const browExists = existsSync(BROW_DIRECTORY)
+            const plan = planBrewSteps({ appleSilicon, brewExists, browExists })
 
-            let fails: 0 | 1 | 2 = 0
+            if (plan.warnIntel) {
+                spinner.warn(INTEL_HOMEBREW_MESSAGE)
+                return true
+            }
 
-            if (!brewExists) {
-                const brewInstalled = await this.installBrew()
-                if (!brewInstalled) {
-                    fails++
-                } else {
-                    brewExists = true
+            if (plan.install) {
+                const installed = await this.installBrew()
+                if (!installed) {
+                    spinner.fail()
+                    return false
                 }
             }
 
-            if (!browExists) {
-                const browInstalled = await this.installBrow()
-                if (!browInstalled) {
-                    fails++
-                } else {
-                    browExists = true
-                }
+            for (const updateCommand of plan.update) {
+                await this.updateBrew(updateCommand)
             }
 
-            if (brewExists) {
-                await this.updateBrew()
-            }
-
-            if (browExists) {
-                await this.updateBrow()
-            }
-
-            const spinnerStatus: Record<0 | 1 | 2, keyof ora.Ora> = {
-                0: 'succeed',
-                1: 'warn',
-                2: 'fail',
-            }
-
-            const status = spinnerStatus[fails]
-            spinner.text = `Homebrew Verified`
-            spinner[status]?.()
-
-            return fails === 0
+            spinner.succeed('Homebrew Verified')
+            return true
         } catch (error) {
             this.logger.debug(`Error handleBrewInstallation, error: ${error.stack}`)
             spinner.fail()
@@ -250,61 +234,20 @@ export class InitCommand extends CommandRunner {
         }
     }
 
-    private async installBrow(): Promise<boolean> {
-        const msg = 'Homebrew 64x arch is not installed, installing...'
-        const innerSpinner = ora(msg)
-        innerSpinner.start()
-
-        this.logger.debug(msg)
-        try {
-            const { stderr, stdout } = await execPromise(BROW_INSTALLATION_COMMAND)
-            this.logger.debug(`installBrow | stdout: ${stdout}`)
-            this.logger.debug(`installBrow | stderr: ${stderr}`)
-
-            innerSpinner.text = 'Homebrew 64x arch installed'
-            innerSpinner.succeed()
-            return true
-        } catch (error) {
-            this.logger.debug(`Error installBrow, error: ${error.stack}`)
-            innerSpinner.text = 'Homebrew 64x arch not installed'
-            innerSpinner.fail()
-            return false
-        }
-    }
-
-    private async updateBrew(): Promise<boolean> {
+    private async updateBrew(updateCommand: string): Promise<boolean> {
         const msg = 'Updating Homebrew...'
         const innerSpinner = ora(msg)
         innerSpinner.start()
 
-        this.logger.debug(msg)
+        this.logger.debug(`${msg} ${updateCommand}`)
         try {
-            await execPromise(`${BREW_DIRECTORY} update`)
+            await execPromise(updateCommand)
             innerSpinner.text = 'Homebrew updated'
             innerSpinner.succeed()
             return true
         } catch (error) {
             this.logger.debug(`Error updateBrew, error: ${error.stack}`)
             innerSpinner.text = 'Homebrew not updated'
-            innerSpinner.warn()
-            return false
-        }
-    }
-
-    private async updateBrow(): Promise<boolean> {
-        const msg = 'Updating Homebrew 64x arch...'
-        const innerSpinner = ora(msg)
-        innerSpinner.start()
-
-        this.logger.debug(msg)
-        try {
-            await execPromise(`${BROW_DIRECTORY} update`)
-            innerSpinner.text = 'Homebrew 64x arch updated'
-            innerSpinner.succeed()
-            return true
-        } catch (error) {
-            this.logger.debug(`Error updateBrow, error: ${error.stack}`)
-            innerSpinner.text = 'Homebrew 64x arch not updated'
             innerSpinner.warn()
             return false
         }
