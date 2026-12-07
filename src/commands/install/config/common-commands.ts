@@ -76,7 +76,8 @@ export const MAS_APP_STORE = (id: string): readonly string[] => [BREW_INSTALL('m
 /**
  * NodeJS
  */
-const LOAD_NVM = `source $HOME/.nvm/nvm.sh`
+/** nvm's own installer puts nvm.sh in ~/.nvm and Homebrew's under its prefix. `.` because dash has no `source` */
+const LOAD_NVM = `export NVM_DIR="$HOME/.nvm" && mkdir -p "$NVM_DIR" && if [ -s "$NVM_DIR/nvm.sh" ]; then . "$NVM_DIR/nvm.sh"; else . "$(${BREW_ALIAS} --prefix nvm)/nvm.sh"; fi`
 export const NODE_GLOBAL = (packageName: string) =>
     `${LOAD_NVM} && npm install -g ${packageName} --registry=https://registry.npmjs.org/`
 export const NPM_HOME = (packageName: string) => OPEN_BROWSER_LINK(`https://www.npmjs.com/package/${packageName}`)
