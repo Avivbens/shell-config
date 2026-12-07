@@ -16,7 +16,7 @@ import {
     INTEL_HOMEBREW_MESSAGE,
     planBrewSteps,
 } from './config/brew.config'
-import { REDO_INIT_COMMAND_MESSAGE } from './config/init.config'
+import { REDO_INIT_COMMAND_MESSAGE, ZSHRC_BACKUP_DIR, zshrcBackupPath } from './config/init.config'
 import { LINK_SHELL_COMMAND, LINK_SHELL_COMMAND_EXISTS } from './config/link-command.config'
 
 @Command({
@@ -81,12 +81,14 @@ export class InitCommand extends CommandRunner {
 
         try {
             const rootZshPath = resolve(homedir(), '.zshrc')
-            const backupRootZshPath = resolve(homedir(), 'Desktop', `zshrc.backup-${Date.now()}`)
+            const timestamp = Date.now()
+            const backupRootZshPath = zshrcBackupPath(timestamp)
 
             this.logger.debug(`Backing up root zsh at ${rootZshPath} to ${backupRootZshPath}`)
 
+            await mkdir(ZSHRC_BACKUP_DIR, { recursive: true })
             await copyFile(rootZshPath, backupRootZshPath)
-            spinner.succeed()
+            spinner.succeed(`Backed up .zshrc to ${backupRootZshPath}`)
             return true
         } catch (error) {
             this.logger.debug(`Error backupRootZsh, error: ${error.stack}`)

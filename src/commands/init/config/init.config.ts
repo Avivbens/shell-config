@@ -1,4 +1,5 @@
 import boxen from 'boxen'
+import { BASE_PATH } from '@common/constants'
 
 const MSG = `
 Hi there! 👋
@@ -20,3 +21,10 @@ export const REDO_INIT_COMMAND_MESSAGE = boxen(MSG, {
     borderColor: 'yellow',
     dimBorder: true,
 })
+
+export const ZSHRC_BACKUP_DIR = `${BASE_PATH}/backups`
+
+/** The Desktop can sync to iCloud, and `.zshrc` often holds tokens */
+export function zshrcBackupPath(timestamp: number): string {
+    return `${ZSHRC_BACKUP_DIR}/zshrc.backup-${timestamp}`
+}

@@ -7,6 +7,7 @@ executable
 !executable/.gitkeep
 
 logs
+backups
 
 zsh/external/list.txt
 zsh/external/registry
