@@ -96,6 +96,7 @@
             "zsh/**/*"
         ],
         "targets": [
+            "node24-macos-arm64",
             "node24-macos-x64"
         ],
         "outputPath": "bin"
