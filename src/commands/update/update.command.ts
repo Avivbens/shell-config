@@ -1,18 +1,21 @@
 /* eslint-disable no-useless-escape */
 import { Command, CommandRunner, Option } from 'nest-commander'
-import { existsSync } from 'node:fs'
+import { mkdir, readdir, rename, rm } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { env } from 'node:process'
 import ora from 'ora'
-import { execPromise } from '@common/utils'
+import { getReleaseArch } from '@common/hardware'
+import { execFilePromise, execPromise } from '@common/utils'
 import { CheckUpdateService } from '@services/check-update.service'
 import { InjectLogger, LoggerService } from '@services/logger'
+import { isLaunchable } from './config/launch-check'
+import { pickReleaseAsset } from './config/release-asset'
 import {
-    DOWNLOAD_FILE_PATH,
-    DOWNLOAD_SCRIPT_CUSTOM,
-    DOWNLOAD_SCRIPT_LATEST,
+    DOWNLOADED_BIN_DIR,
+    DOWNLOADS_DIR,
+    DOWNLOAD_ZIP_PATH,
+    EXECUTABLE_PATH,
     INIT_SCRIPT,
-    MIGRATE_SCRIPT,
-    UNZIP_SCRIPT,
 } from './config/update-script.config'
 import type { IUpdateCommandOptions } from './models/update-command.options'
 
@@ -30,7 +33,7 @@ export class UpdateCommand extends CommandRunner {
     }
 
     async run(inputs: string[], options: IUpdateCommandOptions): Promise<void> {
-        const { target: version, mute } = options
+        const { target, mute } = options
 
         if (mute) {
             await this.checkUpdateService.checkForUpdates()
@@ -46,51 +49,38 @@ export class UpdateCommand extends CommandRunner {
         spinner.start()
 
         try {
-            let downloadScript: string
-
-            switch (version) {
-                case 'latest': {
-                    downloadScript = DOWNLOAD_SCRIPT_LATEST
-                    break
-                }
-
-                default: {
-                    downloadScript = DOWNLOAD_SCRIPT_CUSTOM(version)
-                    break
-                }
+            const release = await this.checkUpdateService.getRelease(target)
+            if (!release) {
+                spinner.fail(`No release ${target}`)
+                return
             }
 
-            if (version !== 'latest') {
-                const isVerified: boolean = await this.verifyCustomVersion(version)
-                if (!isVerified) {
-                    spinner.fail('Failed to update')
-                    this.logger.warn('No version found!')
-                    return
-                }
+            const arch = getReleaseArch()
+            const asset = pickReleaseAsset(release, arch)
+            if (!asset) {
+                spinner.fail(`Release ${release.tag_name} has no binary for this Mac`)
+                return
             }
 
             const downloadMsg = 'Downloading new Version...'
-            this.logger.debug(downloadMsg)
+            this.logger.debug(`${downloadMsg} ${asset.browser_download_url}`)
             spinner.text = downloadMsg
-            await execPromise(downloadScript)
+            await this.downloadAsset(asset.browser_download_url)
 
             const unzipMsg = 'Unzipping new Version...'
             this.logger.debug(unzipMsg)
             spinner.text = unzipMsg
-            const { stdout: fileName } = await execPromise(UNZIP_SCRIPT)
-            const downloadPath = DOWNLOAD_FILE_PATH(fileName)
-
-            const isExists: boolean = existsSync(downloadPath)
-            if (!isExists) {
-                this.logger.error(`Error while trying to migrate to the new version.\nTry again later.`)
-                spinner.fail('Failed to update')
+            const binaryPath = await this.unpackBinary()
+            const launchable = await isLaunchable(binaryPath)
+            if (!launchable) {
+                spinner.fail(`Release ${release.tag_name} does not run on this Mac`)
                 return
             }
 
             const migrateMsg = 'Migrating to new Version...'
             spinner.text = migrateMsg
             this.logger.debug(migrateMsg)
-            await execPromise(MIGRATE_SCRIPT(fileName))
+            await execFilePromise('ln', ['-f', binaryPath, EXECUTABLE_PATH])
 
             const applyMsg = 'Apply changes...'
             spinner.text = applyMsg
@@ -107,25 +97,27 @@ export class UpdateCommand extends CommandRunner {
         }
     }
 
-    private async verifyCustomVersion(version: string): Promise<boolean> {
-        try {
-            const releases = await this.checkUpdateService.getGithubReleases()
-            const targetVersion = releases.find((release) => {
-                const { name } = release
-                const isTargetVersion: boolean = name === version
-                return isTargetVersion
-            })
+    private async downloadAsset(url: string): Promise<void> {
+        await mkdir(DOWNLOADS_DIR, { recursive: true })
+        await execFilePromise('curl', ['-fsSL', '-A', 'Mozilla/5.0', '-o', DOWNLOAD_ZIP_PATH, url])
+    }
 
-            if (!targetVersion) {
-                this.logger.warn(`No version found!`)
-                return false
-            }
+    private async unpackBinary(): Promise<string> {
+        await rm(DOWNLOADED_BIN_DIR, { recursive: true, force: true })
+        await execFilePromise('unzip', ['-q', '-o', DOWNLOAD_ZIP_PATH, '-d', DOWNLOADS_DIR])
 
-            return true
-        } catch (error) {
-            this.logger.error(`Error verifyCustomVersion, error: ${error.stack}`)
-            return false
+        const files = await readdir(DOWNLOADED_BIN_DIR)
+        if (files.length !== 1) {
+            throw new Error(`Expected one binary in the release zip, found ${files.length}`)
         }
+
+        const fileName = files[0]
+        const binaryPath = resolve(DOWNLOADS_DIR, fileName)
+        await rename(resolve(DOWNLOADED_BIN_DIR, fileName), binaryPath)
+        await rm(DOWNLOAD_ZIP_PATH, { force: true })
+        await rm(DOWNLOADED_BIN_DIR, { recursive: true, force: true })
+
+        return binaryPath
     }
 
     @Option({

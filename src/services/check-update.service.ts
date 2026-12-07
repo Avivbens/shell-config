@@ -2,7 +2,8 @@ import boxen from 'boxen'
 import { lastValueFrom } from 'rxjs'
 import { clean, lt } from 'semver'
 import { GITHUB_RELEASES_API_URL, PACKAGE_VERSION } from '@common/constants'
-import type { IReleasesAPIRes } from '@models/releases-api.model'
+import type { Release } from '@models/releases-api.model'
+import { releaseListSchema, releaseSchema } from '@models/releases-api.model'
 import { HttpService } from '@nestjs/axios'
 import { Injectable } from '@nestjs/common'
 import { InjectLogger } from './logger'
@@ -61,13 +62,26 @@ export class CheckUpdateService {
         }
     }
 
-    public async getGithubReleases(): Promise<IReleasesAPIRes[]> {
+    public async getGithubReleases(): Promise<Release[]> {
         try {
-            const res = await lastValueFrom(this.http.get<IReleasesAPIRes[]>(GITHUB_RELEASES_API_URL))
-            return res.data
+            const res = await lastValueFrom(this.http.get<unknown>(GITHUB_RELEASES_API_URL))
+            const releases = releaseListSchema.parse(res.data)
+            return releases
         } catch (error) {
             this.logger.debug(`Error getGithubReleases, error: ${error}`)
             throw error
         }
+    }
+
+    public async getRelease(target: string): Promise<Release | undefined> {
+        if (target === 'latest') {
+            const res = await lastValueFrom(this.http.get<unknown>(`${GITHUB_RELEASES_API_URL}/latest`))
+            const release = releaseSchema.parse(res.data)
+            return release
+        }
+
+        const releases = await this.getGithubReleases()
+        const release = releases.find((candidate) => candidate.tag_name === target)
+        return release
     }
 }
