@@ -1,0 +1,63 @@
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { resolveBundledAsset } from './utils'
+
+interface BundleTree {
+    root: string
+    initDirectory: string
+}
+
+async function createBundleTree(parent: string, rootName: string): Promise<BundleTree> {
+    const root = join(parent, rootName)
+    const initDirectory = join(root, 'dist/src/commands/init')
+    await mkdir(join(root, 'zsh'), { recursive: true })
+    await mkdir(join(root, 'assets'), { recursive: true })
+    await writeFile(join(root, 'assets/.npmrc.template'), '')
+    await mkdir(initDirectory, { recursive: true })
+
+    return { root, initDirectory }
+}
+
+describe('utils', () => {
+    describe('resolveBundledAsset', () => {
+        let parent: string
+        let worktree: BundleTree
+        let renamed: BundleTree
+
+        beforeAll(async () => {
+            parent = await mkdtemp(join(tmpdir(), 'bundled-asset-'))
+            worktree = await createBundleTree(parent, 'shell-config@x')
+            renamed = await createBundleTree(parent, 'renamed-checkout')
+        })
+
+        afterAll(async () => {
+            await rm(parent, { recursive: true, force: true })
+        })
+
+        it('should find zsh/ from dist/src/commands/init', () => {
+            const asset = resolveBundledAsset(worktree.initDirectory, 'zsh/')
+
+            expect(asset).toBe(resolve(worktree.root, 'zsh'))
+        })
+
+        it('should find a file asset', () => {
+            const asset = resolveBundledAsset(worktree.initDirectory, 'assets/.npmrc.template')
+
+            expect(asset).toBe(resolve(worktree.root, 'assets/.npmrc.template'))
+        })
+
+        it('should not depend on the folder name, since worktrees and pkg snapshots rename it', () => {
+            const asset = resolveBundledAsset(renamed.initDirectory, 'zsh/')
+
+            expect(asset).toBe(resolve(renamed.root, 'zsh'))
+        })
+
+        it('should throw when the asset does not exist', () => {
+            const resolveMissing = () => resolveBundledAsset(worktree.initDirectory, 'missing-asset/')
+
+            expect(resolveMissing).toThrow('Bundled asset not found: missing-asset/')
+        })
+    })
+})
