@@ -66,7 +66,7 @@
         "@types/node": "^22.20.5",
         "@types/semver": "^7.8.0",
         "@vitest/eslint-plugin": "^1.6.28",
-        "@yao-pkg/pkg": "^5.11.5",
+        "@yao-pkg/pkg": "^6.26.3",
         "eslint": "^10.15.0",
         "eslint-config-prettier": "^10.1.8",
         "eslint-plugin-jsonc": "^3.4.2",
@@ -96,7 +96,7 @@
             "zsh/**/*"
         ],
         "targets": [
-            "node20-macos-x64"
+            "node24-macos-x64"
         ],
         "outputPath": "bin"
     }
