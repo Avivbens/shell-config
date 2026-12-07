@@ -3,6 +3,7 @@ import boxen from 'boxen'
 import { lastValueFrom } from 'rxjs'
 import { clean, lt } from 'semver'
 import { GITHUB_RELEASES_API_URL, PACKAGE_VERSION } from '@common/constants'
+import { isAppleSilicon } from '@common/hardware'
 import type { Release } from '@models/releases-api.model'
 import { releaseListSchema, releaseSchema } from '@models/releases-api.model'
 import { HttpService } from '@nestjs/axios'
@@ -23,6 +24,13 @@ export function pickLatestVersion(releases: Release[], currentVersion: string): 
 
     const newest = candidates[0]
     return newest.tag_name
+}
+
+const NATIVE_BUILD_MESSAGE = `A native Apple Silicon build is available\nRun 'shell-config update' to install it`
+
+export function shouldOfferNativeBuild(appleSilicon: boolean, processArch: string): boolean {
+    const runsUnderRosetta = appleSilicon && processArch === 'x64'
+    return runsUnderRosetta
 }
 
 @Injectable()
@@ -46,31 +54,40 @@ export class CheckUpdateService {
 
             const updateNeeded: boolean = lt(currentVersionClean, latestClean)
             this.logger.debug(`Current version: ${currentVersionClean}, latest version: ${latestClean}`)
-            if (!updateNeeded) {
+            if (updateNeeded) {
+                const message = `Update available ${currentVersionClean} → ${latestClean}\nRun 'shell-config update' to update\n\nRun 'shell-config info' to view the release notes 🚀`
+                this.showUpdateBox(message)
+                return true
+            }
+
+            const appleSilicon = isAppleSilicon()
+            const offerNativeBuild = shouldOfferNativeBuild(appleSilicon, process.arch)
+            if (!offerNativeBuild) {
                 return false
             }
 
-            const message = `Update available ${currentVersionClean} → ${latestClean}\nRun 'shell-config update' to update\n\nRun 'shell-config info' to view the release notes 🚀`
-            console.log(
-                boxen(message, {
-                    padding: 1,
-                    margin: 1,
-                    borderStyle: 'round',
-                    title: 'Update Available!',
-                    titleAlignment: 'center',
-                    textAlignment: 'center',
-                    float: 'center',
-                    backgroundColor: '#d38320',
-                    borderColor: 'yellow',
-                    dimBorder: true,
-                }),
-            )
-
+            this.showUpdateBox(NATIVE_BUILD_MESSAGE)
             return true
         } catch (error) {
             this.logger.debug(`Error checkForUpdates, error: ${error}`)
             return false
         }
+    }
+
+    private showUpdateBox(message: string): void {
+        const box = boxen(message, {
+            padding: 1,
+            margin: 1,
+            borderStyle: 'round',
+            title: 'Update Available!',
+            titleAlignment: 'center',
+            textAlignment: 'center',
+            float: 'center',
+            backgroundColor: '#d38320',
+            borderColor: 'yellow',
+            dimBorder: true,
+        })
+        console.log(box)
     }
 
     public async getGithubReleases(): Promise<Release[]> {

@@ -1,17 +1,26 @@
 import { AxiosError, AxiosHeaders } from 'axios'
 import type { AxiosResponse } from 'axios'
 import { of, throwError } from 'rxjs'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GITHUB_RELEASES_API_URL } from '@common/constants'
+import type * as Hardware from '@common/hardware'
+import { isAppleSilicon } from '@common/hardware'
 import releaseV2242 from '@models/fixtures/release-v2.24.2.json'
 import type { Release } from '@models/releases-api.model'
 import { HttpService } from '@nestjs/axios'
 import type { TestingModule } from '@nestjs/testing'
 import { Test } from '@nestjs/testing'
-import { CheckUpdateService, pickLatestVersion } from './check-update.service'
+import { CheckUpdateService, pickLatestVersion, shouldOfferNativeBuild } from './check-update.service'
 import { LOGGER_PROVIDER_PREFIX } from './logger/decorators'
 import type { LoggerService } from './logger/logger.service'
 import { loggerMockCreator } from './logger/testing/logger.mock'
+
+vi.mock('@common/hardware', async (importOriginal) => {
+    const original = await importOriginal<typeof Hardware>()
+    return { ...original, isAppleSilicon: vi.fn() }
+})
+
+const hostArch = process.arch
 
 const stableRelease: Release = { tag_name: 'v2.24.2', prerelease: false, assets: [] }
 
@@ -32,6 +41,7 @@ describe('CheckUpdateService', () => {
 
     beforeEach(async () => {
         httpServiceMock.get.mockReset()
+        vi.mocked(isAppleSilicon).mockReturnValue(false)
 
         const module: TestingModule = await Test.createTestingModule({
             providers: [
@@ -46,6 +56,10 @@ describe('CheckUpdateService', () => {
 
         service = module.get<CheckUpdateService>(CheckUpdateService)
         logger = module.get<LoggerService>(LOGGER_PROVIDER_PREFIX(CheckUpdateService.name))
+    })
+
+    afterEach(() => {
+        Object.defineProperty(process, 'arch', { value: hostArch })
     })
 
     describe('checkForUpdates', () => {
@@ -66,6 +80,36 @@ describe('CheckUpdateService', () => {
             expect(logger.error).not.toHaveBeenCalled()
             expect(logger.debug).not.toHaveBeenCalledWith(expect.stringContaining('Error'))
         })
+
+        it('should offer the native build to the x64 binary on apple silicon', async () => {
+            const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => {})
+            vi.mocked(isAppleSilicon).mockReturnValue(true)
+            Object.defineProperty(process, 'arch', { value: 'x64' })
+            httpServiceMock.get.mockReturnValue(of({ data: [releaseV2242] }))
+
+            const offered = await service.checkForUpdates()
+
+            expect(offered).toBe(true)
+            expect(consoleLog).toHaveBeenCalledWith(
+                expect.stringContaining('A native Apple Silicon build is available'),
+            )
+        })
+    })
+
+    describe('shouldOfferNativeBuild', () => {
+        it.each([
+            { appleSilicon: true, processArch: 'x64', expected: true },
+            { appleSilicon: true, processArch: 'arm64', expected: false },
+            { appleSilicon: false, processArch: 'x64', expected: false },
+            { appleSilicon: false, processArch: 'arm64', expected: false },
+        ])(
+            'should return $expected for apple silicon $appleSilicon and arch $processArch',
+            ({ appleSilicon, processArch, expected }) => {
+                const offer = shouldOfferNativeBuild(appleSilicon, processArch)
+
+                expect(offer).toBe(expected)
+            },
+        )
     })
 
     describe('pickLatestVersion', () => {
