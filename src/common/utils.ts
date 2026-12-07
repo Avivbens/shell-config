@@ -1,21 +1,25 @@
 import { exec, execFile } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import type { LoggerService } from '@services/logger/logger.service'
 
-/**
- * @param currentDirectory - __dirname
- * @param assetPath - path to asset relative to this project root
- * @returns - The bundled asset path
- */
-export const resolveBundledAsset = (currentDirectory: string, assetPath: string): string => {
-    const projectRoot = 'shell-config/'
-    const currentFileRelative = currentDirectory.split(projectRoot).at(-1)
-    const currentFileDepth = currentFileRelative.split('/').length
-    const asset = resolve(currentDirectory, '../'.repeat(currentFileDepth), assetPath)
+/** Checkouts, worktrees and pkg snapshots name the root folder differently, so the search walks up instead of matching a folder name */
+export function resolveBundledAsset(currentDirectory: string, assetPath: string): string {
+    const candidate = resolve(currentDirectory, assetPath)
+    const found = existsSync(candidate)
+    if (found) {
+        return candidate
+    }
 
-    return asset
+    const parent = dirname(currentDirectory)
+    const reachedRoot = parent === currentDirectory
+    if (reachedRoot) {
+        throw new Error(`Bundled asset not found: ${assetPath}`)
+    }
+
+    return resolveBundledAsset(parent, assetPath)
 }
 
 /**
