@@ -23,6 +23,7 @@ describe('parallel.config', () => {
             { input: '0', expRes: 1 },
             { input: '-2', expRes: 1 },
             { input: 'x', expRes: undefined },
+            { input: 'Infinity', expRes: undefined },
         ])(
             'should parse $input as $expRes, because listr2 throws on a count that is not a whole number',
             ({ input, expRes }) => {

@@ -1,4 +1,5 @@
 import boxen from 'boxen'
+import { z } from 'zod'
 
 const MAX_PARALLEL_COUNT = 5
 
@@ -8,14 +9,20 @@ export function defaultParallelCount(cores: number): number {
     return Math.min(share, MAX_PARALLEL_COUNT)
 }
 
+function toWholeCount(count: number): number {
+    const whole = Math.floor(count)
+    return Math.max(whole, 1)
+}
+
+const parallelCountSchema = z.coerce.number().transform(toWholeCount)
+
 export function parseParallelCount(raw: string): number | undefined {
-    const parsed = Number(raw)
-    if (isNaN(parsed)) {
+    const result = parallelCountSchema.safeParse(raw)
+    if (!result.success) {
         return undefined
     }
 
-    const whole = Math.floor(parsed)
-    return Math.max(whole, 1)
+    return result.data
 }
 
 export const TASKS_CONFIG = (parallelProcessAmount: number) => ({
