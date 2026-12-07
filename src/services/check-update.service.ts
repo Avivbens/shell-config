@@ -10,6 +10,21 @@ import { Injectable } from '@nestjs/common'
 import { InjectLogger } from './logger'
 import { LoggerService } from './logger/logger.service'
 
+/** Every command runs the check first, so a slow or blocked network must not hold the command */
+export const UPDATE_CHECK_TIMEOUT_MS = 3_000
+
+/** GitHub lists releases newest first */
+export function pickLatestVersion(releases: Release[], currentVersion: string): string | undefined {
+    const isBeta = currentVersion.includes('-beta')
+    const candidates = isBeta ? releases : releases.filter((release) => release.prerelease === false)
+    if (candidates.length === 0) {
+        return undefined
+    }
+
+    const newest = candidates[0]
+    return newest.tag_name
+}
+
 @Injectable()
 export class CheckUpdateService {
     constructor(
@@ -20,16 +35,11 @@ export class CheckUpdateService {
     public async checkForUpdates(): Promise<boolean> {
         try {
             const releases = await this.getGithubReleases()
-            const latestMajorRelease = releases.find((release) => release.prerelease === false)
-            const [latestOfAllReleases] = releases
-
-            const { tag_name: latest } = latestMajorRelease
-            const { tag_name: latestOfAll } = latestOfAllReleases
             const currentVersion = PACKAGE_VERSION
-
-            const isCurrentVersionBeta: boolean = currentVersion.includes('-beta')
-
-            const latestVersionToCheck = isCurrentVersionBeta ? latestOfAll : latest
+            const latestVersionToCheck = pickLatestVersion(releases, currentVersion)
+            if (!latestVersionToCheck) {
+                return false
+            }
 
             const latestClean = clean(latestVersionToCheck)
             const currentVersionClean = clean(currentVersion)
@@ -65,7 +75,9 @@ export class CheckUpdateService {
 
     public async getGithubReleases(): Promise<Release[]> {
         try {
-            const res = await lastValueFrom(this.http.get<unknown>(GITHUB_RELEASES_API_URL))
+            const res = await lastValueFrom(
+                this.http.get<unknown>(GITHUB_RELEASES_API_URL, { timeout: UPDATE_CHECK_TIMEOUT_MS }),
+            )
             const releases = releaseListSchema.parse(res.data)
             return releases
         } catch (error) {
