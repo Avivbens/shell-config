@@ -7,7 +7,7 @@ export interface IInstallCommandOptions {
 
     /**
      * Number of parallel install commands to run
-     * @default - (number of CPU cores) / 2 + 1
+     * @default - floor((number of CPU cores) / 3) + 1, at most 5
      */
     parallelCount: number
 

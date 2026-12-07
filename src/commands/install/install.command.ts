@@ -20,7 +20,7 @@ import { CheckUpdateService } from '@services/check-update.service'
 import { InjectLogger, LoggerService } from '@services/logger'
 import { APPS_CONFIG_MAP } from './config/apps.config'
 import { MULTI_SELECT_APPS_PROMPT_V2 } from './config/multi-select-apps.config'
-import { HELP_BOX_MESSAGE, TASKS_CONFIG } from './config/parallel.config'
+import { HELP_BOX_MESSAGE, TASKS_CONFIG, defaultParallelCount, parseParallelCount } from './config/parallel.config'
 import { USER_TAGS_PROMPT } from './config/user-tags.config'
 import { IInstallCommandOptions } from './models/install-command.options'
 
@@ -69,12 +69,12 @@ export class InstallCommand extends CommandRunner {
     @Option({
         name: 'parallelCount',
         flags: '-p --parallel-count <parallelCount>',
-        defaultValue: Math.min(cpus().length / 3 + 1, 5),
+        defaultValue: defaultParallelCount(cpus().length),
         description: 'Amount of parallel processes for installation',
     })
     private parallelCount(count: string): number {
-        const parsed = Number(count)
-        if (isNaN(parsed)) {
+        const parsed = parseParallelCount(count)
+        if (parsed === undefined) {
             this.logger.error('Parallel count should be a number')
             exit(1)
         }
