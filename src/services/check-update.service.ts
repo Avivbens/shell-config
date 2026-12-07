@@ -1,6 +1,6 @@
 import { isAxiosError } from 'axios'
 import boxen from 'boxen'
-import { lastValueFrom } from 'rxjs'
+import { lastValueFrom, timeout } from 'rxjs'
 import { clean, lt } from 'semver'
 import { GITHUB_RELEASES_API_URL, PACKAGE_VERSION } from '@common/constants'
 import { isAppleSilicon } from '@common/hardware'
@@ -11,8 +11,8 @@ import { Injectable } from '@nestjs/common'
 import { InjectLogger } from './logger'
 import { LoggerService } from './logger/logger.service'
 
-/** Every command runs the check first, so a slow or blocked network must not hold the command */
-export const UPDATE_CHECK_TIMEOUT_MS = 3_000
+/** Every command runs the check first. The axios `timeout` misses a connect that hangs inside its proxy agent, so the rxjs `timeout` bounds the whole request */
+const UPDATE_CHECK_TIMEOUT_MS = 3_000
 
 /** GitHub lists releases newest first */
 export function pickLatestVersion(releases: Release[], currentVersion: string): string | undefined {
@@ -92,9 +92,8 @@ export class CheckUpdateService {
 
     public async getGithubReleases(): Promise<Release[]> {
         try {
-            const res = await lastValueFrom(
-                this.http.get<unknown>(GITHUB_RELEASES_API_URL, { timeout: UPDATE_CHECK_TIMEOUT_MS }),
-            )
+            const request = this.http.get<unknown>(GITHUB_RELEASES_API_URL).pipe(timeout(UPDATE_CHECK_TIMEOUT_MS))
+            const res = await lastValueFrom(request)
             const releases = releaseListSchema.parse(res.data)
             return releases
         } catch (error) {
