@@ -20,6 +20,20 @@ export function validateProfileName(value: string): true | string {
     return true
 }
 
+export function validateEmail(value: string): true | string {
+    const errorMsg = 'Please enter a valid email address'
+    if (!value) {
+        return errorMsg
+    }
+
+    const emailRegex = /^[\w\.\-\d]+@([\w-]+\.)+[\w-]{2,}$/
+    if (!emailRegex.test(value)) {
+        return errorMsg
+    }
+
+    return true
+}
+
 export const ASK_FOR_PROFILE_NAME_PROMPT = async (): Promise<string> => {
     const { name } = await inquirer.prompt([
         {
@@ -41,19 +55,7 @@ export const ASK_FOR_EMAIL_PROMPT = async (): Promise<string> => {
             name: 'email',
             message: 'Enter your email address',
             default: '',
-            validate: (value: string): boolean | string => {
-                const errorMsg = 'Please enter a valid email address'
-                if (!value) {
-                    return errorMsg
-                }
-
-                const emailRegex = /^[\w\.\-\d]+@([\w-]+\.)+[\w-]{2,4}$/
-                if (!emailRegex.test(value)) {
-                    return errorMsg
-                }
-
-                return true
-            },
+            validate: validateEmail,
         },
     ])
 

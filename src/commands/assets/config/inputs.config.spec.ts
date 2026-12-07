@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { validateProfileName } from './inputs.config'
+import { validateEmail, validateProfileName } from './inputs.config'
 
 describe('inputs.config', () => {
     describe('validateProfileName', () => {
@@ -18,6 +18,23 @@ describe('inputs.config', () => {
             const res = validateProfileName('my work; touch x')
 
             expect(res).toBe(true)
+        })
+    })
+
+    describe('validateEmail', () => {
+        it.each(['name@company.travel', 'name@x.company'])(
+            'should accept %s, because top-level domains can be longer than 4 letters',
+            (input) => {
+                const res = validateEmail(input)
+
+                expect(res).toBe(true)
+            },
+        )
+
+        it.each(['a@b', ''])('should reject "%s"', (input) => {
+            const res = validateEmail(input)
+
+            expect(res).toBe('Please enter a valid email address')
         })
     })
 })
