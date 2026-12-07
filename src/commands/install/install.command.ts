@@ -24,6 +24,7 @@ import { HELP_BOX_MESSAGE, TASKS_CONFIG, defaultParallelCount, parseParallelCoun
 import { USER_TAGS_PROMPT } from './config/user-tags.config'
 import { runInstallSteps } from './install-steps'
 import { IInstallCommandOptions } from './models/install-command.options'
+import { startSudoKeepAlive } from './sudo-keep-alive'
 
 interface IInstallState {
     apps: string[]
@@ -153,26 +154,31 @@ export class InstallCommand extends CommandRunner {
              */
             console.log(HELP_BOX_MESSAGE)
             await execPromise(`sudo -v`)
+            const stopSudoKeepAlive = startSudoKeepAlive()
 
-            this.logger.debug(`Installing apps, firstApps: ${firstApps.map((app) => app.name).join(', ')}`)
-            for (const app of firstApps) {
-                await this.installApp(app)
-            }
+            try {
+                this.logger.debug(`Installing apps, firstApps: ${firstApps.map((app) => app.name).join(', ')}`)
+                for (const app of firstApps) {
+                    await this.installApp(app)
+                }
 
-            this.logger.debug(`Installing apps, restApps: ${restApps.map((app) => app.name).join(', ')}`)
+                this.logger.debug(`Installing apps, restApps: ${restApps.map((app) => app.name).join(', ')}`)
 
-            const tasksChunks = this.generateParallelTasks(restApps, parallelCount)
+                const tasksChunks = this.generateParallelTasks(restApps, parallelCount)
 
-            for (const tasks of tasksChunks) {
-                const spinners = new Listr(tasks, TASKS_CONFIG(parallelCount))
+                for (const tasks of tasksChunks) {
+                    const spinners = new Listr(tasks, TASKS_CONFIG(parallelCount))
 
-                await spinners.run()
-            }
+                    await spinners.run()
+                }
 
-            this.logger.debug(`Installing apps, lastApps: ${lastApps.map((app) => app.name).join(', ')}`)
+                this.logger.debug(`Installing apps, lastApps: ${lastApps.map((app) => app.name).join(', ')}`)
 
-            for (const app of lastApps) {
-                await this.installApp(app)
+                for (const app of lastApps) {
+                    await this.installApp(app)
+                }
+            } finally {
+                stopSudoKeepAlive()
             }
         } catch (error) {
             this.logger.debug(`Error InstallCommand, error: ${error.stack}`)
