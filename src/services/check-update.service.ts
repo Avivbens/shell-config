@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios'
 import boxen from 'boxen'
 import { lastValueFrom } from 'rxjs'
 import { clean, lt } from 'semver'
@@ -80,8 +81,17 @@ export class CheckUpdateService {
             return release
         }
 
-        const releases = await this.getGithubReleases()
-        const release = releases.find((candidate) => candidate.tag_name === target)
-        return release
+        try {
+            const res = await lastValueFrom(this.http.get<unknown>(`${GITHUB_RELEASES_API_URL}/tags/${target}`))
+            const release = releaseSchema.parse(res.data)
+            return release
+        } catch (error) {
+            const notFound = isAxiosError(error) && error.response?.status === 404
+            if (notFound) {
+                return undefined
+            }
+
+            throw error
+        }
     }
 }
