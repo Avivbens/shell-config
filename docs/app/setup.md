@@ -18,7 +18,7 @@ Set up the very same environment, with a personalization touch just for your nee
 Requires macOS 13.5 or later.
 
 ```bash
-sudo -v && /bin/bash -c "$(curl -fsSLk https://raw.githubusercontent.com/avivbens/shell-config/HEAD/src/scripts/init.sh)"
+sudo -v && /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/avivbens/shell-config/HEAD/src/scripts/init.sh)"
 ```
 
 ### Following Steps

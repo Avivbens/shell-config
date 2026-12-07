@@ -35,7 +35,7 @@ features:
 You can get started using `shell-config` using the following command:
 
 ```bash
-sudo -v && /bin/bash -c "$(curl -fsSLk https://raw.githubusercontent.com/avivbens/shell-config/HEAD/src/scripts/init.sh)"
+sudo -v && /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/avivbens/shell-config/HEAD/src/scripts/init.sh)"
 ```
 
 Requires macOS 13.5 or later.
