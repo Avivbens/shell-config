@@ -1,5 +1,5 @@
 import type { IAppSetup } from '@models/app-setup.model'
-import { BREW_CASK, BREW_HOME, BREW_INSTALL, BROW_CASK, MAS_APP_STORE, OPEN_BROWSER_LINK } from '../common-commands'
+import { BREW_CASK, BREW_HOME, BROW_CASK, MAS_APP_STORE, OPEN_BROWSER_LINK } from '../common-commands'
 
 export const APPS: Readonly<IAppSetup[]> = [
     {
@@ -221,8 +221,8 @@ export const APPS: Readonly<IAppSetup[]> = [
         name: 'Hovrly',
         description: 'Easily see time zones in your menu bar',
         group: 'apps',
-        openUrl: () => BREW_HOME('hovrly'),
-        commands: () => [BREW_INSTALL('hovrly')],
+        openUrl: () => BREW_HOME('hovrly', true),
+        commands: () => [BREW_CASK('hovrly')],
     },
     {
         name: 'MeetingBar',
