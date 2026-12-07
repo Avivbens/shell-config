@@ -86,9 +86,9 @@ export const CLI_APPS: Readonly<IAppSetup[]> = [
         group: 'cli-apps',
         description: 'Integrate with Google Cloud Platform services',
         tags: ['engineering'],
-        openUrl: () => BREW_HOME('google-cloud-sdk'),
-        commands: () => [BREW_CASK('google-cloud-sdk')],
-        fallbackCommands: () => [BROW_CASK('google-cloud-sdk')],
+        openUrl: () => BREW_HOME('gcloud-cli'),
+        commands: () => [BREW_CASK('gcloud-cli')],
+        fallbackCommands: () => [BROW_CASK('gcloud-cli')],
         deps: ['Python'],
     },
     {
