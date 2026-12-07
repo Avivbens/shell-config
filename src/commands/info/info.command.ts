@@ -49,11 +49,11 @@ export class InfoCommand extends CommandRunner {
         try {
             const { homepage, releaseNotes } = options
             if (homepage) {
-                return this.openAsset(HOMEPAGE_URL)
+                return await this.openAsset(HOMEPAGE_URL)
             }
 
             if (releaseNotes) {
-                return this.openAsset(RELEASE_NOTES_URL)
+                return await this.openAsset(RELEASE_NOTES_URL)
             }
         } catch (error) {
             this.logger.debug(`Error InstallCommand, error: ${error.stack}`)
