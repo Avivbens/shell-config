@@ -1,9 +1,19 @@
 import { CommandRunner, SubCommand } from 'nest-commander'
 import { existsSync } from 'node:fs'
 import { copyFile, readdir } from 'node:fs/promises'
+import { basename } from 'node:path'
 import { CheckUpdateService } from '@services/check-update.service'
 import { InjectLogger, LoggerService } from '@services/logger'
 import { EXTERNAL_REGISTRY_DIR_PATH } from '../config/constants'
+
+/** The name becomes a path under the registry, so `../x` would write outside it */
+export function isPlainFileName(name: string): boolean {
+    if (name === '' || name === '.' || name === '..') {
+        return false
+    }
+
+    return basename(name) === name
+}
 
 @SubCommand({
     name: 'install',
@@ -31,6 +41,12 @@ export class InstallSubCommand extends CommandRunner {
 
             if (!filePath || !externalName) {
                 this.logger.error(`Please provide a valid 'file_path' and 'external_name'`)
+                return
+            }
+
+            const isPlain = isPlainFileName(externalName)
+            if (!isPlain) {
+                this.logger.error(`External name must be a plain file name`)
                 return
             }
 
