@@ -40,6 +40,16 @@
             {
                 "assets": [
                     {
+                        "path": "bin/shell-config-darwin-arm64.zip",
+                        "label": "shell-config-darwin-arm64-v${nextRelease.version}.zip",
+                        "name": "shell-config-darwin-arm64-v${nextRelease.version}.zip"
+                    },
+                    {
+                        "path": "bin/shell-config-darwin-x64.zip",
+                        "label": "shell-config-darwin-x64-v${nextRelease.version}.zip",
+                        "name": "shell-config-darwin-x64-v${nextRelease.version}.zip"
+                    },
+                    {
                         "path": "bin/cli.zip",
                         "label": "cli-v${nextRelease.version}.zip",
                         "name": "cli-v${nextRelease.version}.zip"
