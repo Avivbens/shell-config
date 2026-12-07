@@ -281,7 +281,7 @@ export const APPS: Readonly<IAppSetup[]> = [
         group: 'apps',
         description: 'Unlocks the full brightness of your MacBook Pro',
         paid: true,
-        openUrl: () => BREW_HOME('vivid', true),
-        commands: () => [BREW_CASK('vivid')],
+        openUrl: () => BREW_HOME('vivid-app', true),
+        commands: () => [BREW_CASK('vivid-app')],
     },
 ] as const
