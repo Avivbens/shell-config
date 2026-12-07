@@ -27,11 +27,18 @@ mkdir -p "$HOME/shell-config/executable"
 mkdir -p "$HOME/shell-config/zsh"
 grant_permissions "$HOME/shell-config"
 
+# hw.optional.arm64 reports the hardware even when this shell runs under Rosetta
+if [ "$(sysctl -in hw.optional.arm64)" = "1" ]; then
+  release_arch="arm64"
+else
+  release_arch="x64"
+fi
+
 # download the CLI
-curl -fsSLk "https://api.github.com/repos/Avivbens/shell-config/releases/latest" \
-| grep "browser_download_url.*cli-v.*.zip" \
+curl -fsSL "https://api.github.com/repos/Avivbens/shell-config/releases/latest" \
+| grep "browser_download_url.*shell-config-darwin-$release_arch-v.*\.zip" \
 | cut -d : -f 2,3 \
-| xargs curl -fsSLk -A "Mozilla/5.0" -o "$HOME/shell-config/downloads/cli-update.zip"
+| xargs curl -fsSL -A "Mozilla/5.0" -o "$HOME/shell-config/downloads/cli-update.zip"
 
 
 unzip "$HOME/shell-config/downloads/cli-update.zip" -d "$HOME/shell-config/downloads"
@@ -48,8 +55,10 @@ ln -f "$HOME/shell-config/downloads/$filename" "$HOME/shell-config/executable/sh
 # allow apps from anywhere - avoid certificate issues
 sudo spctl --master-disable
 
-# for non Apple silicon macs
-yes 'a' | softwareupdate --install-rosetta
+# Rosetta runs the Intel-only apps in the install catalog
+if [ "$release_arch" = "arm64" ]; then
+  softwareupdate --install-rosetta --agree-to-license
+fi
 
 $HOME/shell-config/executable/shell-config init
 
