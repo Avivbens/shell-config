@@ -1,6 +1,6 @@
 import { AxiosError, AxiosHeaders } from 'axios'
 import type { AxiosResponse } from 'axios'
-import { of, throwError } from 'rxjs'
+import { NEVER, of, throwError } from 'rxjs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GITHUB_RELEASES_API_URL } from '@common/constants'
 import type * as Hardware from '@common/hardware'
@@ -59,16 +59,25 @@ describe('CheckUpdateService', () => {
     })
 
     afterEach(() => {
+        vi.useRealTimers()
         Object.defineProperty(process, 'arch', { value: hostArch })
     })
 
     describe('checkForUpdates', () => {
-        it('should request the release list with a 3 s timeout', async () => {
-            httpServiceMock.get.mockReturnValue(of({ data: [releaseV2242] }))
+        it('should give up on a release list that never answers after 3 s', async () => {
+            vi.useFakeTimers()
+            httpServiceMock.get.mockReturnValue(NEVER)
+            const pending = Symbol('pending')
+            const stillPending = Promise.resolve(pending)
 
-            await service.checkForUpdates()
+            const check = service.checkForUpdates()
+            await vi.advanceTimersByTimeAsync(2_999)
+            const beforeTimeout = await Promise.race([check, stillPending])
+            await vi.advanceTimersByTimeAsync(1)
+            const updateNeeded = await check
 
-            expect(httpServiceMock.get).toHaveBeenCalledWith(GITHUB_RELEASES_API_URL, { timeout: 3_000 })
+            expect(beforeTimeout).toBe(pending)
+            expect(updateNeeded).toBe(false)
         })
 
         it('should return false without an error when there is no stable release', async () => {
