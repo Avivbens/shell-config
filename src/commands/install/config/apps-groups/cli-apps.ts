@@ -153,9 +153,9 @@ export const CLI_APPS: Readonly<IAppSetup[]> = [
         description: 'Terraform CLI',
         group: 'cli-apps',
         tags: ['devops'],
-        openUrl: () => BREW_HOME('terraform'),
-        commands: () => [BREW_INSTALL('terraform')],
-        fallbackCommands: () => [BROW_INSTALL('terraform')],
+        openUrl: () => BREW_HOME('hashicorp/tap/terraform'),
+        commands: () => [BREW_TAP('hashicorp/tap'), BREW_INSTALL('hashicorp/tap/terraform')],
+        fallbackCommands: () => [BROW_TAP('hashicorp/tap'), BROW_INSTALL('hashicorp/tap/terraform')],
     },
     {
         name: 'Kubernetes Helm',
