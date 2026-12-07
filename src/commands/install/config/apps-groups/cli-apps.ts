@@ -11,8 +11,6 @@ import {
     OPEN_BROWSER_LINK,
 } from '../common-commands'
 
-const DEFAULT_NODE_VERSION = '22.14.0'
-
 export const CLI_APPS: Readonly<IAppSetup[]> = [
     {
         name: 'NVM',
@@ -20,15 +18,11 @@ export const CLI_APPS: Readonly<IAppSetup[]> = [
         group: 'cli-apps',
         tags: ['node-engineering', 'web-engineering', 'devops'],
         openUrl: () => BREW_HOME('nvm'),
-        commands: () => [
-            BREW_INSTALL('nvm'),
-            NVM_COMMAND(`install ${DEFAULT_NODE_VERSION}`),
-            NVM_COMMAND(`alias default ${DEFAULT_NODE_VERSION}`),
-        ],
+        commands: () => [BREW_INSTALL('nvm'), NVM_COMMAND('install --lts'), NVM_COMMAND(`alias default 'lts/*'`)],
         fallbackCommands: () => [
             BROW_INSTALL('nvm'),
-            NVM_COMMAND(`install ${DEFAULT_NODE_VERSION}`),
-            NVM_COMMAND(`alias default ${DEFAULT_NODE_VERSION}`),
+            NVM_COMMAND('install --lts'),
+            NVM_COMMAND(`alias default 'lts/*'`),
         ],
     },
     {
