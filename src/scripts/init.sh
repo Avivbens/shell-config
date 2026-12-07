@@ -11,9 +11,6 @@ function grant_permissions(){
   sudo chmod -R 770 "$1"
 }
 
-echo -e "\e[33mInstall Xcode Command Line Tools\e[0m"
-softwareupdate -i "Command Line Tools for Xcode-13.3" --agree-to-license
-
 mkdir -p "$HOME/.gitprofiles"
 grant_permissions "$HOME/.gitprofiles"
 
