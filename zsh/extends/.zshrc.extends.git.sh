@@ -85,7 +85,30 @@ function swgit() {
         return
     fi
 
-    ln -fs "$HOME/.gitprofiles/$1" "$HOME/.gitconfig"
+    # older versions linked ~/.gitconfig to a profile, so keep its settings and drop its identity
+    if [ -L "$HOME/.gitconfig" ]; then
+        local linked_config="$HOME/.gitconfig"
+        local profile_path="${linked_config:A}"
+        rm "$linked_config"
+        cp "$profile_path" "$linked_config"
+        git config --global --remove-section user 2>/dev/null
+
+        local shared_sections="$(git config --global --list --name-only | sed 's/\.[^.]*$//' | awk '!seen[$0]++' | paste -sd ',' - | sed 's/,/, /g')"
+        if [ -n "$shared_sections" ]; then
+            echo "~/.gitconfig is now a regular file. It keeps these sections from the profile '${profile_path:t}', and they now apply to every profile: ${shared_sections}. If a section is for one profile only, move it back into that profile in ~/.gitprofiles."
+        fi
+    fi
+
+    # git uses the last value it reads, and --add joins an earlier [include], so the include goes in a new section at the end
+    if git config --global --get-all include.path 2>/dev/null | grep -qxF '~/.gitprofiles/.active'; then
+        git config --global --fixed-value --unset-all include.path '~/.gitprofiles/.active'
+    fi
+    if [ -s "$HOME/.gitconfig" ] && [ -n "$(tail -c 1 "$HOME/.gitconfig")" ]; then
+        echo >>"$HOME/.gitconfig"
+    fi
+    printf '[include]\n\tpath = ~/.gitprofiles/.active\n' >>"$HOME/.gitconfig"
+
+    ln -sfn "$HOME/.gitprofiles/$1" "$HOME/.gitprofiles/.active"
     reload
 }
 
@@ -134,7 +157,7 @@ function clonets() {
 # show current email config
 echo "\nCurrent git email config:"
 # git fails loudly until ~/.gitconfig exists, as on a fresh Mac
-git config --global -l 2>/dev/null | grep 'email'
+git config --global --includes -l 2>/dev/null | grep 'email'
 echo "\n"
 
 # show current npmrc config
