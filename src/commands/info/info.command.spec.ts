@@ -6,13 +6,14 @@ import { Test } from '@nestjs/testing'
 import { LOGGER_PROVIDER_PREFIX } from '@services/logger'
 import type { LoggerService } from '@services/logger'
 import { loggerMockCreator } from '@services/logger/testing/logger.mock'
+import { HOMEPAGE_URL } from './config/cli-assets.config'
 import { InfoCommand } from './info.command'
 
-const { execPromiseMock, exitMock } = vi.hoisted(() => ({ execPromiseMock: vi.fn(), exitMock: vi.fn() }))
+const { execFilePromiseMock, exitMock } = vi.hoisted(() => ({ execFilePromiseMock: vi.fn(), exitMock: vi.fn() }))
 
 vi.mock('@common/utils', async (importOriginal) => {
     const original = await importOriginal<typeof CommonUtils>()
-    return { ...original, execPromise: execPromiseMock }
+    return { ...original, execFilePromise: execFilePromiseMock }
 })
 
 vi.mock('node:process', async (importOriginal) => {
@@ -39,13 +40,21 @@ describe('InfoCommand', () => {
 
     describe('run', () => {
         it('should report and exit 1 when the page fails to open', async () => {
-            const openError = new Error('Command failed: open "https://avivbens.github.io/shell-config/"')
-            execPromiseMock.mockRejectedValue(openError)
+            const openError = new Error('Command failed: open')
+            execFilePromiseMock.mockRejectedValue(openError)
 
             await service.run([], { homepage: true, releaseNotes: true })
 
             expect(logger.error).toHaveBeenCalledWith('Unknown error - please try again.')
             expect(exitMock).toHaveBeenCalledWith(1)
+        })
+
+        it('should open the homepage through open with the url as one argument', async () => {
+            execFilePromiseMock.mockResolvedValue({ stdout: '', stderr: '' })
+
+            await service.run([], { homepage: true, releaseNotes: false })
+
+            expect(execFilePromiseMock).toHaveBeenCalledWith('open', [HOMEPAGE_URL])
         })
     })
 })
