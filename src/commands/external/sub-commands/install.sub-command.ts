@@ -1,10 +1,11 @@
 import { CommandRunner, SubCommand } from 'nest-commander'
 import { existsSync } from 'node:fs'
-import { copyFile, readdir } from 'node:fs/promises'
+import { copyFile } from 'node:fs/promises'
 import { basename } from 'node:path'
 import { CheckUpdateService } from '@services/check-update.service'
 import { InjectLogger, LoggerService } from '@services/logger'
 import { EXTERNAL_REGISTRY_DIR_PATH } from '../config/constants'
+import { readExternalRegistry } from '../config/registry'
 
 /** The name becomes a path under the registry, so `../x` would write outside it */
 export function isPlainFileName(name: string): boolean {
@@ -52,7 +53,7 @@ export class InstallSubCommand extends CommandRunner {
 
             const parsedExternalName = this.parseExternalName(externalName)
 
-            const currentList: string[] = await this.readList()
+            const currentList: string[] = await readExternalRegistry(EXTERNAL_REGISTRY_DIR_PATH, this.logger)
             const isAlreadyExists: boolean = currentList.some((ex) => ex === parsedExternalName)
 
             if (isAlreadyExists) {
@@ -78,17 +79,5 @@ export class InstallSubCommand extends CommandRunner {
         const externalName = name.replace(/\.sh$/, '')
         const res = `${externalName}.sh`
         return res
-    }
-
-    private async readList(): Promise<string[]> {
-        try {
-            const externals: string[] = await readdir(EXTERNAL_REGISTRY_DIR_PATH)
-            const filteredList = externals.filter((item) => Boolean(item) && item !== '.gitkeep')
-
-            return filteredList
-        } catch (error) {
-            this.logger.error(`Error readList, error: ${error.stack}`)
-            throw error
-        }
     }
 }

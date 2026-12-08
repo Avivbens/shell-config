@@ -1,8 +1,8 @@
 import { CommandRunner, SubCommand } from 'nest-commander'
-import { readdir } from 'node:fs/promises'
 import { CheckUpdateService } from '@services/check-update.service'
 import { InjectLogger, LoggerService } from '@services/logger'
 import { EXTERNAL_REGISTRY_DIR_PATH } from '../config/constants'
+import { readExternalRegistry } from '../config/registry'
 
 @SubCommand({
     name: 'list',
@@ -21,7 +21,7 @@ export class ListSubCommand extends CommandRunner {
         await this.checkUpdateService.checkForUpdates()
 
         try {
-            const externals = await this.readList()
+            const externals = await readExternalRegistry(EXTERNAL_REGISTRY_DIR_PATH, this.logger)
 
             if (!externals.length) {
                 this.logger.warn('Externals list is empty')
@@ -32,18 +32,6 @@ export class ListSubCommand extends CommandRunner {
             })
         } catch (error) {
             this.logger.error(`Error ListCommand, error: ${error.stack}`)
-        }
-    }
-
-    private async readList(): Promise<string[]> {
-        try {
-            const externals: string[] = await readdir(EXTERNAL_REGISTRY_DIR_PATH)
-            const filteredList = externals.filter((item) => Boolean(item) && item !== '.gitkeep')
-
-            return filteredList
-        } catch (error) {
-            this.logger.error(`Error readList, error: ${error.stack}`)
-            throw error
         }
     }
 }

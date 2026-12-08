@@ -1,8 +1,9 @@
 import { CommandRunner, SubCommand } from 'nest-commander'
-import { readdir, rm } from 'node:fs/promises'
+import { rm } from 'node:fs/promises'
 import { CheckUpdateService } from '@services/check-update.service'
 import { InjectLogger, LoggerService } from '@services/logger'
 import { EXTERNAL_REGISTRY_DIR_PATH } from '../config/constants'
+import { readExternalRegistry } from '../config/registry'
 
 @SubCommand({
     name: 'delete',
@@ -28,7 +29,7 @@ export class DeleteSubCommand extends CommandRunner {
                 return
             }
 
-            const list = await this.readList()
+            const list = await readExternalRegistry(EXTERNAL_REGISTRY_DIR_PATH, this.logger)
 
             const isExists: boolean = list.some((item) => item === toDelete)
             if (!isExists) {
@@ -41,18 +42,6 @@ export class DeleteSubCommand extends CommandRunner {
             this.logger.log(`External shell with name '${toDelete}' deleted`)
         } catch (error) {
             this.logger.error(`Error DeleteCommand, error: ${error.stack}`)
-        }
-    }
-
-    private async readList(): Promise<string[]> {
-        try {
-            const externals: string[] = await readdir(EXTERNAL_REGISTRY_DIR_PATH)
-            const filteredList = externals.filter((item) => Boolean(item) && item !== '.gitkeep')
-
-            return filteredList
-        } catch (error) {
-            this.logger.error(`Error readList, error: ${error.stack}`)
-            throw error
         }
     }
 }
