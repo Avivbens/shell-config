@@ -3,7 +3,9 @@ prev:
     text: 'Info Command'
     link: '/app/commands/info'
 
-next: false
+next:
+    text: 'Troubleshooting'
+    link: '/app/troubleshooting/index'
 ---
 
 # Update Command
@@ -27,6 +29,8 @@ shell-config update
 ```bash
 shell-config update -t <VERSION_HERE>
 ```
+
+A version below v3.0.0 has only the Intel build. On Apple Silicon, it runs under Rosetta.
 
 ### Check for Updates
 
