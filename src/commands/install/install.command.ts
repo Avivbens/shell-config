@@ -13,7 +13,7 @@ import {
     RANDOM_WAIT_BOUNDARY,
     RANDOM_WAIT_MIN,
 } from '@common/constants'
-import { execPromise } from '@common/utils'
+import { execFilePromise } from '@common/utils'
 import type { IAppSetup } from '@models/app-setup.model'
 import { ITag, TAGS_DEPS } from '@models/tag.model'
 import { CheckUpdateService } from '@services/check-update.service'
@@ -153,7 +153,7 @@ export class InstallCommand extends CommandRunner {
              * Parallel installation
              */
             console.log(HELP_BOX_MESSAGE)
-            await execPromise(`sudo -v`)
+            await execFilePromise('sudo', ['-v'])
             const stopSudoKeepAlive = startSudoKeepAlive()
 
             try {
