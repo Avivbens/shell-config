@@ -52,6 +52,9 @@ export class CheckUpdateService {
 
             const latestClean = clean(latestVersionToCheck)
             const currentVersionClean = clean(currentVersion)
+            if (latestClean === null || currentVersionClean === null) {
+                return false
+            }
 
             const updateNeeded: boolean = lt(currentVersionClean, latestClean)
             this.logger.debug(`Current version: ${currentVersionClean}, latest version: ${latestClean}`)
