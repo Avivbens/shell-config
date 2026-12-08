@@ -23,6 +23,8 @@ export function createLoggersProviders(): Provider<LoggerService>[] {
 }
 
 export const InjectLogger = (loggerName: string): ParameterDecorator => {
-    !LOGGERS.includes(loggerName) && LOGGERS.push(loggerName)
+    if (!LOGGERS.includes(loggerName)) {
+        LOGGERS.push(loggerName)
+    }
     return Inject(LOGGER_PROVIDER_PREFIX(loggerName))
 }
