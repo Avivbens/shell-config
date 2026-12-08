@@ -1,5 +1,6 @@
 import boxen from 'boxen'
 import { homedir } from 'node:os'
+import { BOX_STYLE } from '@common/box-style'
 
 export const AVAILABLE_ACTIONS = [
     { name: 'Create a new git profile', value: 'create_new_git_profile' },
@@ -27,14 +28,8 @@ npmrc # show all profiles
 `
 
 export const HELP_BOX_MESSAGE = boxen(EXPLAIN_FEATURE, {
-    padding: 1,
-    margin: 1,
-    borderStyle: 'round',
+    ...BOX_STYLE,
     title: 'Multi Profiles Manager',
-    titleAlignment: 'center',
     textAlignment: 'left',
-    float: 'center',
     backgroundColor: '#d38320',
-    borderColor: 'yellow',
-    dimBorder: true,
 })

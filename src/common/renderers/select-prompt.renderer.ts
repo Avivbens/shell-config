@@ -1,6 +1,7 @@
 import ansiEscapes from 'ansi-escapes'
 import boxen from 'boxen'
 import chalk from 'chalk'
+import { BOX_STYLE } from '@common/box-style'
 import { WINDOW_HEIGHT } from '@common/constants'
 import type { KeypressEvent } from '@inquirer/core'
 import {
@@ -328,16 +329,10 @@ export const SELECT_PROMPT_RENDERER = createPrompt(
             : `Press ${allInstructionsPairs.map((pair) => pair.join(', ')).join('\n')}`
 
         const helpTipTopBox = boxen(helpTipTop, {
-            padding: 1,
-            margin: 1,
-            borderStyle: 'round',
+            ...BOX_STYLE,
             title: 'Menu',
-            titleAlignment: 'center',
             textAlignment: 'left',
-            float: 'center',
             backgroundColor: '#d38320',
-            borderColor: 'yellow',
-            dimBorder: true,
         })
 
         let helpTipBottom = ''
