@@ -5,6 +5,7 @@ import { basename } from 'node:path'
 import { CheckUpdateService } from '@services/check-update.service'
 import { InjectLogger, LoggerService } from '@services/logger'
 import { EXTERNAL_REGISTRY_DIR_PATH } from '../config/constants'
+import { parseExternalName } from '../config/external-name'
 import { readExternalRegistry } from '../config/registry'
 
 /** The name becomes a path under the registry, so `../x` would write outside it */
@@ -51,7 +52,7 @@ export class InstallSubCommand extends CommandRunner {
                 return
             }
 
-            const parsedExternalName = this.parseExternalName(externalName)
+            const parsedExternalName = parseExternalName(externalName)
 
             const currentList: string[] = await readExternalRegistry(EXTERNAL_REGISTRY_DIR_PATH, this.logger)
             const isAlreadyExists: boolean = currentList.some((ex) => ex === parsedExternalName)
@@ -73,11 +74,5 @@ export class InstallSubCommand extends CommandRunner {
         } catch (error) {
             this.logger.error(`Error InstallCommand, error: ${error.stack}`)
         }
-    }
-
-    private parseExternalName(name: string): string {
-        const externalName = name.replace(/\.sh$/, '')
-        const res = `${externalName}.sh`
-        return res
     }
 }
