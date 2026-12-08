@@ -1,10 +1,9 @@
-#!/usr/bin/env node
-
-const { cwd } = require('node:process')
-const { resolve } = require('node:path')
-const { exec, execFile } = require('node:child_process')
-const { copyFile, rm, readFile, writeFile } = require('node:fs/promises')
-const { promisify } = require('node:util')
+import { exec, execFile } from 'node:child_process'
+import { copyFile, readFile, rm, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { cwd } from 'node:process'
+import { promisify } from 'node:util'
+import { z } from 'zod'
 
 const execPromise = promisify(exec)
 const execFilePromise = promisify(execFile)
@@ -17,18 +16,31 @@ const MAX_OLD_SPACE_SIZE = 16_000
 const PACK_TARGETS = [
     { pkgTarget: 'node24-macos-arm64', arch: 'arm64' },
     { pkgTarget: 'node24-macos-x64', arch: 'x64' },
-]
+] as const
 
-const binaryName = (arch, version) => `shell-config-darwin-${arch}-v${version}`
+type PackTarget = (typeof PACK_TARGETS)[number]
+
+/** A record keeps every key in its order, so the version bump changes only the version line */
+const packageJsonSchema = z.record(z.string(), z.unknown())
+type PackageJson = z.infer<typeof packageJsonSchema>
+
+const packageVersionSchema = z.object({ version: z.string() })
+
+const prettierConfigSchema = z.object({ tabWidth: z.number().optional() })
+type PrettierConfig = z.infer<typeof prettierConfigSchema>
+
+function binaryName(arch: PackTarget['arch'], version: string): string {
+    return `shell-config-darwin-${arch}-v${version}`
+}
 
 /** `uname -m` and `process.arch` report x64 under Rosetta, `hw.optional.arm64` reports the hardware */
-async function isAppleSiliconHost() {
+async function isAppleSiliconHost(): Promise<boolean> {
     const { stdout } = await execFilePromise('/usr/sbin/sysctl', ['-in', 'hw.optional.arm64'])
     const flag = stdout.trim()
     return flag === '1'
 }
 
-async function packTarget(target, version) {
+async function packTarget(target: PackTarget, version: string): Promise<void> {
     const output = `bin/${binaryName(target.arch, version)}`
     await execPromise(
         `pkg . --targets ${target.pkgTarget} --output "${output}" --options max-old-space-size=${MAX_OLD_SPACE_SIZE}`,
@@ -36,7 +48,12 @@ async function packTarget(target, version) {
 }
 
 /** An unsigned or broken arm64 binary is killed on launch, and a release must never publish one */
-async function smokeCheck(target, version, expectedVersion, appleSiliconHost) {
+async function smokeCheck(
+    target: PackTarget,
+    version: string,
+    expectedVersion: string,
+    appleSiliconHost: boolean,
+): Promise<void> {
     const name = binaryName(target.arch, version)
     const binaryPath = `./bin/${name}`
 
@@ -58,11 +75,11 @@ async function smokeCheck(target, version, expectedVersion, appleSiliconHost) {
     console.log(`Smoke check passed for ${name}: ${output}`)
 }
 
-async function zipBinary(zipName, binary) {
+async function zipBinary(zipName: string, binary: string): Promise<void> {
     await execFilePromise('zip', ['-q', `./bin/${zipName}`, `./bin/${binary}`])
 }
 
-function isCI() {
+function isCI(): boolean {
     return (
         process.env.CI === 'true' ||
         process.env.GITHUB_ACTIONS === 'true' ||
@@ -73,12 +90,12 @@ function isCI() {
     )
 }
 
-async function readPrettierConfig() {
+async function readPrettierConfig(): Promise<PrettierConfig> {
     try {
         const filePath = resolve(cwd(), '.prettierrc')
 
         const rawData = await readFile(filePath, 'utf-8')
-        const jsonData = JSON.parse(rawData)
+        const jsonData = prettierConfigSchema.parse(JSON.parse(rawData))
 
         return jsonData
     } catch (error) {
@@ -87,12 +104,12 @@ async function readPrettierConfig() {
     }
 }
 
-async function readWorkflowPackageJson() {
+async function readWorkflowPackageJson(): Promise<PackageJson> {
     try {
         const filePath = resolve(cwd(), PACKAGE_JSON_FILE)
 
         const rawData = await readFile(filePath, 'utf-8')
-        const jsonData = JSON.parse(rawData)
+        const jsonData = packageJsonSchema.parse(JSON.parse(rawData))
 
         return jsonData
     } catch (error) {
@@ -101,7 +118,7 @@ async function readWorkflowPackageJson() {
     }
 }
 
-async function writeWorkflowPackageJson(data) {
+async function writeWorkflowPackageJson(data: PackageJson): Promise<void> {
     try {
         const { tabWidth = 2 } = await readPrettierConfig()
 
@@ -167,7 +184,8 @@ async function writeWorkflowPackageJson(data) {
          * Smoke check
          */
         console.log('Checking the binaries...')
-        const { version: expectedVersion } = await readWorkflowPackageJson()
+        const packageJson = await readWorkflowPackageJson()
+        const { version: expectedVersion } = packageVersionSchema.parse(packageJson)
         const appleSiliconHost = await isAppleSiliconHost()
         for (const target of PACK_TARGETS) {
             await smokeCheck(target, targetVersion, expectedVersion, appleSiliconHost)

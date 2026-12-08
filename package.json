@@ -19,7 +19,7 @@
         "format": "prettier --write \"src/**/*.ts\"",
         "lint": "eslint \"src/**/*.ts\"",
         "lint:fix": "eslint \"src/**/*.ts\" --fix",
-        "pack": "./project-scripts/pack.js",
+        "pack": "tsx project-scripts/pack.ts",
         "pack-local": "./project-scripts/pack-local.sh",
         "prepare": "husky || exit 0",
         "start": "node dist/src/main.js",
