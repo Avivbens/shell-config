@@ -1,3 +1,27 @@
+## [2.24.3](https://github.com/Avivbens/shell-config/compare/v2.24.2...v2.24.3) (2026-12-08)
+
+
+### Bug Fixes
+
+* **apps:** install hovrly as a cask ([d3e60d0](https://github.com/Avivbens/shell-config/commit/d3e60d0451ff7b272571bb605c3c8b2ca31441f4))
+* **apps:** install node from the current lts ([0ec0fda](https://github.com/Avivbens/shell-config/commit/0ec0fda82a8695aa63b39a3d5c761f618f1bfcd3))
+* **apps:** install terraform from the hashicorp tap ([0794cd8](https://github.com/Avivbens/shell-config/commit/0794cd8df5c829f91130b57de5ebb78b04080b88))
+* **apps:** install tldr as tlrc ([0c8c22e](https://github.com/Avivbens/shell-config/commit/0c8c22e590d79c4e121e67aa491efc04fd558e30))
+* **apps:** use the renamed gcloud-cli and vivid-app casks ([39fc1de](https://github.com/Avivbens/shell-config/commit/39fc1dee4c57d7bd5fb4c791c763bcac930c28f6))
+* **assets:** accept email addresses with long domains ([ec3532b](https://github.com/Avivbens/shell-config/commit/ec3532b75b818c3ec38e72b3a1efc8db55a0e18e))
+* **assets:** ask for the git signing key by its name ([accb810](https://github.com/Avivbens/shell-config/commit/accb810a1f530a965c040d064924e3c81bdaad37))
+* **assets:** drop the always-auth key npm no longer reads ([113b00e](https://github.com/Avivbens/shell-config/commit/113b00e944df2b239e684aabe5b5136bf60e70c3))
+* **assets:** include the git profile instead of replacing ~/.gitconfig ([6f65d1f](https://github.com/Avivbens/shell-config/commit/6f65d1f95f2c76dcd96ab7a068cacbc1df5df8e5))
+* **assets:** leave blank answers out of profile files ([e13fba7](https://github.com/Avivbens/shell-config/commit/e13fba7e03ebc457c9fa3872059b949bc491054e))
+* **assets:** link profile files without a shell ([af7ee3e](https://github.com/Avivbens/shell-config/commit/af7ee3ea5d3eb781467802b3b2ab25004901ed52))
+* **external:** keep external names inside the registry ([dc9c4b9](https://github.com/Avivbens/shell-config/commit/dc9c4b972788b79b3f90600ebc7c544e69e95b6d))
+* **info:** inject its own logger ([82dc7ef](https://github.com/Avivbens/shell-config/commit/82dc7ef30c7d6cd64ece6a28306833c4d52cf59c))
+* **info:** report when the page fails to open ([c497480](https://github.com/Avivbens/shell-config/commit/c497480c4b9aa8be06b6eadb2209ea6b053c2067))
+* **install:** keep running an app's steps after a brew non-error ([b59aec5](https://github.com/Avivbens/shell-config/commit/b59aec56ab71085979a4138e2940bddea0a5bfa2))
+* **install:** keep sudo alive through long installs ([6593eed](https://github.com/Avivbens/shell-config/commit/6593eedda8a1dc96fee78be44c69d7fe47830f93))
+* **install:** load nvm from homebrew's prefix ([6575bd5](https://github.com/Avivbens/shell-config/commit/6575bd528405a6af5e2fcd57ad07cb619e83045c))
+* **install:** use a whole number of parallel installs ([3301970](https://github.com/Avivbens/shell-config/commit/3301970e73d19f424e36179162dccf6ad10e081a))
+
 ## [2.24.2](https://github.com/Avivbens/shell-config/compare/v2.24.1...v2.24.2) (2026-12-07)
 
 
