@@ -75,9 +75,7 @@ export const CLI_APPS: Readonly<IAppSetup[]> = [
         description: 'GitHub CLI extension for stacked pull requests (gh stack)',
         tags: ['engineering'],
         openUrl: () => OPEN_BROWSER_LINK('https://gh.io/stacks'),
-        /**
-         * `--force` makes the install idempotent: upgrade, or no-op when already on the latest.
-         */
+        /** `--force` makes the install idempotent: upgrade, or no-op when already on the latest. */
         commands: () => ['gh extension install --force github/gh-stack'],
         deps: ['GitHub CLI'],
     },

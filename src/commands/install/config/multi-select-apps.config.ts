@@ -81,9 +81,6 @@ export const MULTI_SELECT_APPS_PROMPT_V2 = (tags: ITag[]): Promise<IAppSetup[]> 
     const specialKeysHandler = async ({ key, items, active }: SpecialKeysHandlerInject<IAppSetup>) => {
         const { name } = key
         switch (true) {
-            /**
-             * Handle open link
-             */
             case 'o' === name: {
                 const item = items[active]
                 if (item === undefined || Separator.isSeparator(item)) {

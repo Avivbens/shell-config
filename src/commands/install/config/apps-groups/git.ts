@@ -8,12 +8,7 @@ export const GIT_APPS: Readonly<IAppSetup[]> = [
         group: 'git',
         tags: ['engineering'],
         openUrl: () => BREW_HOME('git'),
-        /**
-         * `--skip-repo` sets up the global LFS filters (clean/smudge/process) in ~/.gitconfig without
-         * installing hooks into the current repo. Plain `git lfs install` fails with "Hook already
-         * exists: pre-push" when run from inside a repo that already has hooks (e.g. husky), which is
-         * exactly the case when the CLI runs from a git checkout.
-         */
+        /** Plain `git lfs install` fails with "Hook already exists: pre-push" inside a repo that has hooks (e.g. husky). */
         commands: () => [BREW_INSTALL('git'), BREW_INSTALL('git-lfs'), 'git lfs install --skip-repo'],
         fallbackCommands: () => [BROW_INSTALL('git'), BROW_INSTALL('git-lfs'), 'git lfs install --skip-repo'],
     },

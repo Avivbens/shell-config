@@ -27,10 +27,7 @@ import { installCommandOptionsSchema } from './models/install-command.options'
 import { InstallState, installStateSchema } from './models/install-state.schema'
 import { startSudoKeepAlive } from './sudo-keep-alive'
 
-/**
- * Where the current selection + progress is persisted so a crashed / OOM-killed run can be
- * resumed with `install --resume`.
- */
+/** Persisted so a crashed or OOM-killed run can resume with `install --resume`. */
 const RESUME_STATE_FILE = `${BASE_PATH}/logs/last-install.json`
 
 @Command({
@@ -41,10 +38,6 @@ const RESUME_STATE_FILE = `${BASE_PATH}/logs/last-install.json`
 export class InstallCommand extends CommandRunner {
     private readonly installMap = new Map<string, boolean>()
 
-    /**
-     * Names of all apps in the current run's resolved selection — used to compute what's left for
-     * `--resume` and whether to show the resume hint.
-     */
     private selectedAppNames: string[] = []
 
     constructor(
@@ -112,10 +105,8 @@ export class InstallCommand extends CommandRunner {
             }
 
             /**
-             * Fresh install: pull in any dependencies the user didn't pick so they install (ordered)
-             * first. On `--resume` we deliberately skip this — a dependency absent from the resume set
-             * already completed in the earlier run, so re-adding it would redo finished work; the
-             * leftover dependents install on their own (see the root selection in generateParallelTasks).
+             * `--resume` skips this on purpose: a dependency absent from the resume set already
+             * completed, so re-adding it would redo finished work.
              */
             const toInstall = resume ? selectedApps : this.includeMissingDeps(selectedApps)
 
@@ -151,9 +142,6 @@ export class InstallCommand extends CommandRunner {
                 return
             }
 
-            /**
-             * Parallel installation
-             */
             console.log(HELP_BOX_MESSAGE)
             await execFilePromise('sudo', ['-v'])
             const stopSudoKeepAlive = startSudoKeepAlive()
@@ -189,9 +177,6 @@ export class InstallCommand extends CommandRunner {
         }
     }
 
-    /**
-     * Prompt the user for tags, then the apps to install.
-     */
     private async promptForApps(): Promise<IAppSetup[]> {
         const tags = await USER_TAGS_PROMPT()
         this.logger.debug(`Selected tags: ${tags.join(', ')}`)
@@ -207,14 +192,6 @@ export class InstallCommand extends CommandRunner {
         return MULTI_SELECT_APPS_PROMPT_V2(uniqueTags)
     }
 
-    /**
-     * Add any missing (transitive) dependencies to the selection so they install, ordered, before
-     * their dependents. Used for a fresh install only: e.g. picking "AWS CLI" (deps: ['Python'])
-     * without Python pulls Python in. Deps already in the selection are left untouched.
-     *
-     * Deliberately NOT used on `--resume`: a dependency absent from the resume set already completed
-     * in the previous run, so re-adding it would redo finished work.
-     */
     private includeMissingDeps(apps: IAppSetup[]): IAppSetup[] {
         const selected = new Map<string, IAppSetup>(apps.map((app) => [app.name, app]))
 
@@ -246,11 +223,7 @@ export class InstallCommand extends CommandRunner {
         return [...selected.values()]
     }
 
-    /**
-     * Persist the current selection + completed apps so a crashed / OOM-killed run can be resumed
-     * with `install --resume`. Written synchronously after each install so progress survives a hard
-     * crash.
-     */
+    /** Written synchronously after each install so progress survives a hard crash. */
     private persistProgress(): void {
         try {
             const state: InstallState = {
@@ -263,10 +236,6 @@ export class InstallCommand extends CommandRunner {
         }
     }
 
-    /**
-     * Load the not-yet-completed apps from the previous run's state for `--resume`.
-     * @returns the remaining apps, or an empty list if there is nothing to resume.
-     */
     private loadResumeApps(): IAppSetup[] {
         try {
             if (!existsSync(RESUME_STATE_FILE)) {
@@ -293,9 +262,6 @@ export class InstallCommand extends CommandRunner {
         }
     }
 
-    /**
-     * If any selected app didn't finish, print the exact command to continue.
-     */
     private printResumeHintIfNeeded(): void {
         const unfinished = this.selectedAppNames.filter((name) => !this.installMap.has(name))
         if (!unfinished.length) {
@@ -309,11 +275,7 @@ export class InstallCommand extends CommandRunner {
         )
     }
 
-    /**
-     * Resolve dependencies order for apps
-     * @returns All apps within the resolved order. Apps whose deps aren't part of this selection
-     * are appended without ordering (the dep is assumed already installed or simply not selected).
-     */
+    /** Apps whose deps are not part of this selection are appended without ordering. */
     private resolveDeps(
         apps: IAppSetup[],
         res: IAppSetup[] = [],
@@ -347,11 +309,8 @@ export class InstallCommand extends CommandRunner {
             }
 
             /**
-             * Progress guard: if a full round resolved nothing (every remaining app still has an
-             * unmet dependency and none could be satisfied), the missing deps aren't part of this
-             * selection — e.g. AWS CLI depends on Python but Python wasn't chosen. Install the
-             * remaining apps without ordering instead of recursing forever, which previously blew
-             * the stack (`RangeError: Maximum call stack size exceeded`).
+             * A round that resolved nothing means the missing deps are not in this selection. Recursing
+             * again would overflow the stack (`RangeError: Maximum call stack size exceeded`).
              */
             if (toCheck.length === apps.length) {
                 this.logger.debug(
@@ -378,11 +337,6 @@ export class InstallCommand extends CommandRunner {
         }
     }
 
-    /**
-     * Get splitted apps by deps / no deps
-     * @param apps - List of apps
-     * @returns [withDeps, noDeps]
-     */
     private splitAppsDeps(apps: IAppSetup[]): [IAppSetup[], IAppSetup[]] {
         const [withDeps, noDeps] = apps.reduce<[IAppSetup[], IAppSetup[]]>(
             (acc, app) => {
@@ -401,21 +355,9 @@ export class InstallCommand extends CommandRunner {
         return [withDeps, noDeps]
     }
 
-    /**
-     * Build parallel tasks for installation whit dependencies as subtasks
-     * @returns Chunks of tasks
-     */
     private generateParallelTasks(apps: IAppSetup[], parallelProcessAmount: number): ListrTask[][] {
         const CHUNKS_SIZE = 15
         try {
-            /**
-             * All selected apps depend by enrichment
-             *
-             * @example
-             * {
-             *  'Python': [<ALL_APPS_DEPEND_ON_PYTHON>]
-             * }
-             */
             const appsDependBy = apps.reduce<Record<string, IAppSetup[]>>((acc, app) => {
                 const { deps } = app
                 if (!deps?.length) {
@@ -431,22 +373,12 @@ export class InstallCommand extends CommandRunner {
             }, {})
 
             /**
-             * Root tasks: apps with no dependency that is ALSO part of this run's selection.
-             *
-             * Besides genuinely dependency-free apps, this promotes apps whose deps live outside the
-             * current selection to top-level tasks — most importantly on `--resume`, where a dependency
-             * (e.g. Git) already completed and so isn't in the resume set. Such dependents would
-             * otherwise only ever run as subtasks of an in-selection parent that doesn't exist here,
-             * and would silently never install (the resume "does nothing" bug).
+             * Apps whose deps are outside this selection (e.g. a dependency that completed before `--resume`)
+             * must be top-level tasks. As subtasks of a parent that does not exist here, they would never install.
              */
             const selectedNames = new Set(apps.map((app) => app.name))
             const roots = apps.filter((app) => !app.deps?.some((dep) => selectedNames.has(dep)))
 
-            /**
-             * Build tasks and subtasks by dependencies
-             * @param entries - List of apps
-             * @returns - List of tasks within inner deps processing
-             */
             const buildByDeps = (entries: IAppSetup[]): ListrTask[] => {
                 const tasks: ListrTask[] = entries.map((app) => {
                     const { name } = app
@@ -490,11 +422,6 @@ export class InstallCommand extends CommandRunner {
         }
     }
 
-    /**
-     * Get splitted entities by chunks
-     * @param entities - List of entities
-     * @param chunkSize - Size of chunk
-     */
     private splitToChunks<T = unknown>(entities: T[], chunkSize: number): T[][] {
         const chunks: T[][] = []
         let i = 0
@@ -506,10 +433,6 @@ export class InstallCommand extends CommandRunner {
         return chunks
     }
 
-    /**
-     * Install app by commands with spinner
-     * @param app - App to install
-     */
     private async installApp(app: IAppSetup): Promise<void> {
         const { name, manual } = app
         const spinner = ora({
@@ -544,11 +467,6 @@ export class InstallCommand extends CommandRunner {
         return `Installed ${name}`
     }
 
-    /**
-     * Install app by commands
-     * @param app - App to install
-     * @throws - If any command fails (including fallback commands)
-     */
     private async installAppV2(app: IAppSetup): Promise<void> {
         const { name, commands, fallbackCommands } = app
 
@@ -582,11 +500,6 @@ export class InstallCommand extends CommandRunner {
         await this.processInstallError(error)
     }
 
-    /**
-     * Checks if an error should be treated as a non-error
-     * @returns true - if error should be treated as a non-error
-     * @throws - If error should be an error
-     */
     private async processInstallError(error: Error): Promise<void> {
         const { message } = error
         const isOk = BREW_NON_ERRORS.some((nonErrorMsg) => message?.includes(nonErrorMsg))
@@ -594,9 +507,7 @@ export class InstallCommand extends CommandRunner {
             return
         }
 
-        /**
-         * In case of brew locking state error, wait for a random time and retry
-         */
+        /** A random wait spreads out parallel installs that hit the brew lock together. */
         const shouldWaitForLock = message.includes(BREW_LOCKING_STATE_ERROR)
         if (shouldWaitForLock) {
             const randomWait = Math.floor(Math.random() * RANDOM_WAIT_BOUNDARY + RANDOM_WAIT_MIN)
