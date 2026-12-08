@@ -1,7 +1,7 @@
 ---
 prev:
-    text: 'Assets Command'
-    link: '/app/commands/assets'
+    text: 'External Command'
+    link: '/app/commands/external'
 
 next: false
 ---
