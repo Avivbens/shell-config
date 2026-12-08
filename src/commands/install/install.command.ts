@@ -24,12 +24,8 @@ import { HELP_BOX_MESSAGE, TASKS_CONFIG, defaultParallelCount, parseParallelCoun
 import { USER_TAGS_PROMPT } from './config/user-tags.config'
 import { runInstallSteps } from './install-steps'
 import { IInstallCommandOptions } from './models/install-command.options'
+import { InstallState, installStateSchema } from './models/install-state.schema'
 import { startSudoKeepAlive } from './sudo-keep-alive'
-
-interface IInstallState {
-    apps: string[]
-    completed: string[]
-}
 
 /**
  * Where the current selection + progress is persisted so a crashed / OOM-killed run can be
@@ -251,7 +247,7 @@ export class InstallCommand extends CommandRunner {
      */
     private persistProgress(): void {
         try {
-            const state: IInstallState = {
+            const state: InstallState = {
                 apps: this.selectedAppNames,
                 completed: [...this.installMap.keys()],
             }
@@ -271,10 +267,17 @@ export class InstallCommand extends CommandRunner {
                 return []
             }
 
-            const state: IInstallState = JSON.parse(readFileSync(RESUME_STATE_FILE, 'utf-8'))
-            const completed = new Set(state.completed ?? [])
+            const raw: unknown = JSON.parse(readFileSync(RESUME_STATE_FILE, 'utf-8'))
+            const parsed = installStateSchema.safeParse(raw)
+            if (!parsed.success) {
+                this.logger.debug(`Error loadResumeApps, error: ${parsed.error.message}`)
+                return []
+            }
 
-            return (state.apps ?? [])
+            const state = parsed.data
+            const completed = new Set(state.completed)
+
+            return state.apps
                 .filter((name) => !completed.has(name))
                 .map((name) => APPS_CONFIG_MAP[name])
                 .filter(Boolean)
