@@ -1,3 +1,37 @@
+# [3.0.0](https://github.com/Avivbens/shell-config/compare/v2.24.3...v3.0.0) (2026-12-08)
+
+
+### Bug Fixes
+
+* **init:** find the bundled zsh files from any folder ([8972a5d](https://github.com/Avivbens/shell-config/commit/8972a5dcd842d05e09132337ddc74e4dd5f9e7e8))
+* **init:** finish in the terminal that ran the install ([834e6d4](https://github.com/Avivbens/shell-config/commit/834e6d47b3ce180b047673c12b683a4a48858282))
+* **init:** install from the release built for this mac ([e1d35d9](https://github.com/Avivbens/shell-config/commit/e1d35d911a6b222ebe4ba663c57df7cc2f0628a4))
+* **init:** install homebrew natively without disabling tls checks ([60b3294](https://github.com/Avivbens/shell-config/commit/60b3294d6b7c053d173d0a0027b3cbee0a1d9838))
+* **init:** keep the .zshrc backup off the desktop ([c0e62dd](https://github.com/Avivbens/shell-config/commit/c0e62dd8cc6d9b921f30f3878245ebf3ecf02bb5))
+* **init:** leave system folder permissions alone ([c22c584](https://github.com/Avivbens/shell-config/commit/c22c584dce237cbf019ef563610027aa97bd97da))
+* **init:** let homebrew install the command line tools ([75e4e60](https://github.com/Avivbens/shell-config/commit/75e4e602bc49a5f37132cf45b6492dc605f42553))
+* **init:** never copy the zsh files onto themselves ([ea68052](https://github.com/Avivbens/shell-config/commit/ea68052d12a72dadd35688c4cf6e9bfafd2eed50))
+* **init:** stop early on macos below 13.5 ([71a0e68](https://github.com/Avivbens/shell-config/commit/71a0e685f6d63578b6d8ca200a427006ec6f5e4d))
+* **init:** stop on a failed download ([6fea37e](https://github.com/Avivbens/shell-config/commit/6fea37e560aa273a636261b0658070033a0da57c))
+* **main:** exit 0 after --help and --version ([a9e9143](https://github.com/Avivbens/shell-config/commit/a9e914362a65e3407e8e6fa09059ea51a948c840))
+* **pack:** build native arm64 and x64 binaries ([1ccb89f](https://github.com/Avivbens/shell-config/commit/1ccb89f826f924a8450d969b173b6e9b1f3f6b2d))
+* **update:** download the binary built for this mac ([dc9e86c](https://github.com/Avivbens/shell-config/commit/dc9e86c6d64cbab60cfbf966ca4f70b2e11fd1e4))
+* **update:** find any release by its tag ([e349abb](https://github.com/Avivbens/shell-config/commit/e349abbe90a0cb7d2b67f7a358113143a0940ed8))
+* **update:** offer the native build on apple silicon ([a66723a](https://github.com/Avivbens/shell-config/commit/a66723ae99eeffa45511b70194a6791c355e1e72))
+* **update:** run init in the terminal that ran update ([2bb8827](https://github.com/Avivbens/shell-config/commit/2bb882746913493ab79579f3792a58411304e918))
+* **update:** stop the update check from blocking every command ([9ce1a03](https://github.com/Avivbens/shell-config/commit/9ce1a03b79e0c920860898c3ef8052d37c49410d))
+* **update:** time out the update check behind an unreachable proxy ([74662e6](https://github.com/Avivbens/shell-config/commit/74662e6961686c9ed7bad4c2f2c0454638ba4677))
+
+
+### chore
+
+* **deps:** bump @yao-pkg/pkg to 6 on node24 ([e2b8543](https://github.com/Avivbens/shell-config/commit/e2b8543d3815015eb6e3acf39d58ea1920eaaf53))
+
+
+### BREAKING CHANGES
+
+* **deps:** shell-config needs macOS 13.5 or later, because its binaries now run on Node 24.
+
 ## [2.24.3](https://github.com/Avivbens/shell-config/compare/v2.24.2...v2.24.3) (2026-12-08)
 
 
