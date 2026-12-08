@@ -1,5 +1,6 @@
 import { AxiosError, AxiosHeaders } from 'axios'
 import type { AxiosResponse } from 'axios'
+import { secondsToMilliseconds } from 'date-fns'
 import { NEVER, of, throwError } from 'rxjs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GITHUB_RELEASES_API_URL } from '@common/constants'
@@ -71,7 +72,7 @@ describe('CheckUpdateService', () => {
             const stillPending = Promise.resolve(pending)
 
             const check = service.checkForUpdates()
-            await vi.advanceTimersByTimeAsync(2_999)
+            await vi.advanceTimersByTimeAsync(secondsToMilliseconds(3) - 1)
             const beforeTimeout = await Promise.race([check, stillPending])
             await vi.advanceTimersByTimeAsync(1)
             const updateNeeded = await check
