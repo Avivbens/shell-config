@@ -99,6 +99,7 @@ export const MULTI_SELECT_APPS_PROMPT_V2 = (tags: ITag[]): Promise<IAppSetup[]> 
 
                 const command = openUrl()
 
+                /** `openUrl` returns a catalog shell string, so it needs a shell. */
                 await execPromise(command)
                 break
             }

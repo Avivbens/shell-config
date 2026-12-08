@@ -7,6 +7,7 @@ export async function runInstallSteps(
 ): Promise<void> {
     for (const command of commands) {
         try {
+            /** Catalog steps are shell pipelines, so they need a shell. */
             await execPromise(command)
         } catch (error) {
             await onError(error)
