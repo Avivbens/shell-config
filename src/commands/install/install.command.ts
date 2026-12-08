@@ -331,7 +331,7 @@ export class InstallCommand extends CommandRunner {
 
             withDeps.forEach((app) => {
                 const { deps } = app
-                const depsNotInstalled: boolean = deps?.some((dep) => !depsMap[dep])
+                const depsNotInstalled: boolean = deps?.some((dep) => !depsMap[dep]) ?? false
 
                 if (depsNotInstalled) {
                     toCheck.push(app)
@@ -384,7 +384,7 @@ export class InstallCommand extends CommandRunner {
      * @returns [withDeps, noDeps]
      */
     private splitAppsDeps(apps: IAppSetup[]): [IAppSetup[], IAppSetup[]] {
-        const [withDeps, noDeps] = apps.reduce(
+        const [withDeps, noDeps] = apps.reduce<[IAppSetup[], IAppSetup[]]>(
             (acc, app) => {
                 const { deps } = app
                 if (deps?.length) {
@@ -395,7 +395,7 @@ export class InstallCommand extends CommandRunner {
 
                 return acc
             },
-            [[] as IAppSetup[], [] as IAppSetup[]],
+            [[], []],
         )
 
         return [withDeps, noDeps]
@@ -416,7 +416,7 @@ export class InstallCommand extends CommandRunner {
              *  'Python': [<ALL_APPS_DEPEND_ON_PYTHON>]
              * }
              */
-            const appsDependBy: Record<string, IAppSetup[]> = apps.reduce((acc, app) => {
+            const appsDependBy = apps.reduce<Record<string, IAppSetup[]>>((acc, app) => {
                 const { deps } = app
                 if (!deps?.length) {
                     return acc
