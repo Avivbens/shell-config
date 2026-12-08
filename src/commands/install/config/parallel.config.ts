@@ -1,5 +1,6 @@
 import boxen from 'boxen'
 import { z } from 'zod'
+import { BOX_STYLE } from '@common/box-style'
 
 const MAX_PARALLEL_COUNT = 5
 
@@ -42,14 +43,8 @@ Enter sudo password in order to proceed with parallel installation
 `
 
 export const HELP_BOX_MESSAGE = boxen(EXPLAIN_FEATURE, {
-    padding: 1,
-    margin: 1,
-    borderStyle: 'round',
+    ...BOX_STYLE,
     title: 'Parallel Installation',
-    titleAlignment: 'center',
     textAlignment: 'left',
-    float: 'center',
     backgroundColor: '#d38320',
-    borderColor: 'yellow',
-    dimBorder: true,
 })

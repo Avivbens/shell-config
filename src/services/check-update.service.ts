@@ -3,6 +3,7 @@ import boxen from 'boxen'
 import { secondsToMilliseconds } from 'date-fns'
 import { lastValueFrom, timeout } from 'rxjs'
 import { clean, lt } from 'semver'
+import { BOX_STYLE } from '@common/box-style'
 import { GITHUB_RELEASES_API_URL, PACKAGE_VERSION } from '@common/constants'
 import { isAppleSilicon } from '@common/hardware'
 import type { Release } from '@models/releases-api.model'
@@ -80,16 +81,10 @@ export class CheckUpdateService {
 
     private showUpdateBox(message: string): void {
         const box = boxen(message, {
-            padding: 1,
-            margin: 1,
-            borderStyle: 'round',
+            ...BOX_STYLE,
             title: 'Update Available!',
-            titleAlignment: 'center',
             textAlignment: 'center',
-            float: 'center',
             backgroundColor: '#d38320',
-            borderColor: 'yellow',
-            dimBorder: true,
         })
         console.log(box)
     }
