@@ -91,6 +91,15 @@ describe('CheckUpdateService', () => {
             expect(logger.debug).not.toHaveBeenCalledWith(expect.stringContaining('Error'))
         })
 
+        it('should return false without an error when the newest tag is not a version', async () => {
+            const badTagRelease: Release = { tag_name: 'not-a-version', prerelease: false, assets: [] }
+            httpServiceMock.get.mockReturnValue(of({ data: [badTagRelease] }))
+
+            const updateNeeded = await service.checkForUpdates()
+
+            expect(updateNeeded).toBe(false)
+        })
+
         it('should offer the native build to the x64 binary on apple silicon', async () => {
             const consoleLog = vi.spyOn(console, 'log').mockImplementation(() => {})
             vi.mocked(isAppleSilicon).mockReturnValue(true)
