@@ -509,10 +509,9 @@ export class InstallCommand extends CommandRunner {
     /**
      * Install app by commands with spinner
      * @param app - App to install
-     * @deprecated - Use {@link installAppV2} instead
      */
     private async installApp(app: IAppSetup): Promise<void> {
-        const { name, commands, fallbackCommands, manual } = app
+        const { name, manual } = app
         const spinner = ora({
             text: `Installing ${name}`,
             hideCursor: false,
@@ -521,36 +520,28 @@ export class InstallCommand extends CommandRunner {
         spinner.start()
 
         try {
-            try {
-                const parsedCommands = commands(ARCH)
-                await runInstallSteps(parsedCommands, (error) => this.handleStepError(name, error))
-            } catch (error) {
-                if (!fallbackCommands) {
-                    throw error
-                }
+            await this.installAppV2(app)
 
-                this.logger.debug(`Installing ${name} with fallback commands`)
-
-                const parsedFallbackCommands = fallbackCommands(ARCH)
-                await runInstallSteps(parsedFallbackCommands, (error) => this.handleStepError(name, error))
-            }
-
-            this.installMap.set(name, true)
-            this.persistProgress()
-
+            const message = this.getInstalledMessage(app)
             if (manual) {
-                const manualMsg = `Manual step required — finish installing ${name}`
-                spinner.warn(manualMsg)
-                this.logger.debug(manualMsg)
+                spinner.warn(message)
             } else {
-                const successMsg = `Installed ${name}`
-                spinner.succeed(successMsg)
-                this.logger.debug(successMsg)
+                spinner.succeed(message)
             }
         } catch (error) {
             spinner.fail()
             this.logger.error(`Error installApp app: ${name}, error: ${error.message}`)
         }
+    }
+
+    private getInstalledMessage(app: IAppSetup): string {
+        const { name, manual } = app
+
+        if (manual) {
+            return `Manual step required — finish installing ${name}`
+        }
+
+        return `Installed ${name}`
     }
 
     /**
@@ -559,7 +550,7 @@ export class InstallCommand extends CommandRunner {
      * @throws - If any command fails (including fallback commands)
      */
     private async installAppV2(app: IAppSetup): Promise<void> {
-        const { name, commands, fallbackCommands, manual } = app
+        const { name, commands, fallbackCommands } = app
 
         try {
             try {
@@ -579,8 +570,7 @@ export class InstallCommand extends CommandRunner {
             this.installMap.set(name, true)
             this.persistProgress()
 
-            const successMsg = manual ? `Manual step required — finish installing ${name}` : `Installed ${name}`
-            this.logger.debug(successMsg)
+            this.logger.debug(this.getInstalledMessage(app))
         } catch (error) {
             this.logger.debug(`Error installApp2 root - app: ${name}, error: ${error.message}`)
             throw error
