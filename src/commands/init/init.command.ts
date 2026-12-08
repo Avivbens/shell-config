@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 import ora from 'ora'
 import { BASE_PATH } from '@common/constants'
 import { isAppleSilicon } from '@common/hardware'
-import { copyBundledAsset, execPromise, isSameFolder, resolveBundledAsset } from '@common/utils'
+import { copyBundledAsset, execFilePromise, execPromise, isSameFolder, resolveBundledAsset } from '@common/utils'
 import { CheckUpdateService } from '@services/check-update.service'
 import { InjectLogger, LoggerService } from '@services/logger'
 import {
@@ -15,6 +15,7 @@ import {
     BROW_DIRECTORY,
     INTEL_HOMEBREW_MESSAGE,
     planBrewSteps,
+    runBrewUpdate,
 } from './config/brew.config'
 import { REDO_INIT_COMMAND_MESSAGE, ZSHRC_BACKUP_DIR, zshrcBackupPath } from './config/init.config'
 import { LINK_SHELL_COMMAND, LINK_SHELL_COMMAND_EXISTS } from './config/link-command.config'
@@ -243,23 +244,10 @@ export class InitCommand extends CommandRunner {
         }
     }
 
-    private async updateBrew(updateCommand: string): Promise<boolean> {
-        const msg = 'Updating Homebrew...'
-        const innerSpinner = ora(msg)
-        innerSpinner.start()
-
-        this.logger.debug(`${msg} ${updateCommand}`)
-        try {
-            await execPromise(updateCommand)
-            innerSpinner.text = 'Homebrew updated'
-            innerSpinner.succeed()
-            return true
-        } catch (error) {
-            this.logger.debug(`Error updateBrew, error: ${error.stack}`)
-            innerSpinner.text = 'Homebrew not updated'
-            innerSpinner.warn()
-            return false
-        }
+    private async updateBrew(updateCommand: string[]): Promise<boolean> {
+        const spinner = ora('Updating Homebrew...')
+        const updated = await runBrewUpdate(updateCommand, { run: execFilePromise, spinner, logger: this.logger })
+        return updated
     }
 
     private async getCurrentExtendsDirDisabledFilesMap(): Promise<Record<string, string>> {

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { planBrewSteps } from './brew.config'
+import { describe, expect, it, vi } from 'vitest'
+import { planBrewSteps, runBrewUpdate } from './brew.config'
 
 describe('brew.config', () => {
     describe('planBrewSteps', () => {
@@ -10,7 +10,7 @@ describe('brew.config', () => {
 
             expect(plan).toEqual({
                 install: true,
-                update: ['arch -arm64 /opt/homebrew/bin/brew update'],
+                update: [['arch', '-arm64', '/opt/homebrew/bin/brew', 'update']],
                 warnIntel: false,
             })
         })
@@ -23,8 +23,8 @@ describe('brew.config', () => {
             expect(plan).toEqual({
                 install: false,
                 update: [
-                    'arch -arm64 /opt/homebrew/bin/brew update',
-                    'arch -x86_64 /usr/local/Homebrew/bin/brew update',
+                    ['arch', '-arm64', '/opt/homebrew/bin/brew', 'update'],
+                    ['arch', '-x86_64', '/usr/local/Homebrew/bin/brew', 'update'],
                 ],
                 warnIntel: false,
             })
@@ -45,9 +45,41 @@ describe('brew.config', () => {
 
             expect(plan).toEqual({
                 install: false,
-                update: ['/usr/local/Homebrew/bin/brew update'],
+                update: [['/usr/local/Homebrew/bin/brew', 'update']],
                 warnIntel: false,
             })
+        })
+    })
+
+    describe('runBrewUpdate', () => {
+        const command = ['arch', '-arm64', '/opt/homebrew/bin/brew', 'update']
+
+        function createDeps(run: () => Promise<unknown>) {
+            const spinner = { text: '', start: vi.fn(), succeed: vi.fn(), warn: vi.fn() }
+            const logger = { debug: vi.fn() }
+            return { run: vi.fn(run), spinner, logger }
+        }
+
+        it('should run the program with its arguments and succeed', async () => {
+            const deps = createDeps(() => Promise.resolve({ stdout: '', stderr: '' }))
+
+            const updated = await runBrewUpdate(command, deps)
+
+            expect(updated).toBe(true)
+            expect(deps.run).toHaveBeenCalledWith('arch', ['-arm64', '/opt/homebrew/bin/brew', 'update'])
+            expect(deps.spinner.text).toBe('Homebrew updated')
+            expect(deps.spinner.succeed).toHaveBeenCalled()
+        })
+
+        it('should warn when a brew update fails', async () => {
+            const deps = createDeps(() => Promise.reject(new Error('boom')))
+
+            const updated = await runBrewUpdate(command, deps)
+
+            expect(updated).toBe(false)
+            expect(deps.spinner.text).toBe('Homebrew not updated')
+            expect(deps.spinner.warn).toHaveBeenCalled()
+            expect(deps.spinner.succeed).not.toHaveBeenCalled()
         })
     })
 })
