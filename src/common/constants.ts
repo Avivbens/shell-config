@@ -22,4 +22,4 @@ export const RANDOM_WAIT_MIN = 10_000
 export const BREW_INSTALL_RETRIES = 5
 
 export const WINDOW_WIDTH = () => stdout.getWindowSize().at(0)
-export const WINDOW_HIGHT = () => stdout.getWindowSize()[1]
+export const WINDOW_HEIGHT = () => stdout.getWindowSize()[1]
