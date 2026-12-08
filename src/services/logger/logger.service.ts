@@ -43,7 +43,11 @@ export class LoggerService {
 
     public log(message: string, color?: Color) {
         const generatedMessage = this.generateMessage(message)
-        color ? console.log(this.coloredMessage(message, color)) : console.log(message)
+        if (color) {
+            console.log(this.coloredMessage(message, color))
+        } else {
+            console.log(message)
+        }
         this.writeToLog(`LOG | ${generatedMessage}`)
     }
     public error(message: string) {

@@ -59,7 +59,9 @@ export async function copyBundledAsset(path: string, target: string, logger: Log
             children.map((child) => copyBundledAsset(resolve(path, child), resolve(target, child), logger, round + 1)),
         )
     } catch (error) {
-        round === 0 && logger.error(`Failed copyBundledAsset, error: ${error.stack}`)
+        if (round === 0) {
+            logger.error(`Failed copyBundledAsset, error: ${error.stack}`)
+        }
         throw error
     }
 }
