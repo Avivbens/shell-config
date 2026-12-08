@@ -6,3 +6,5 @@ export enum ReplacementTemplate {
     CUSTOM_REGISTRY = '<CUSTOM_REGISTRY>',
     CUSTOM_REGISTRY_AUTH = '<CUSTOM_REGISTRY_AUTH>',
 }
+
+export type TemplateValues = Partial<Record<ReplacementTemplate, string>>
