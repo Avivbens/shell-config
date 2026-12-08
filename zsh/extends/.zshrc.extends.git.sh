@@ -85,18 +85,12 @@ function swgit() {
         return
     fi
 
-    # older versions linked ~/.gitconfig to a profile, so keep its settings and drop its identity
-    if [ -L "$HOME/.gitconfig" ]; then
-        local linked_config="$HOME/.gitconfig"
-        local profile_path="${linked_config:A}"
-        rm "$linked_config"
-        cp "$profile_path" "$linked_config"
-        git config --global --remove-section user 2>/dev/null
-
-        local shared_sections="$(git config --global --list --name-only | sed 's/\.[^.]*$//' | awk '!seen[$0]++' | paste -sd ',' - | sed 's/,/, /g')"
-        if [ -n "$shared_sections" ]; then
-            echo "~/.gitconfig is now a regular file. It keeps these sections from the profile '${profile_path:t}', and they now apply to every profile: ${shared_sections}. If a section is for one profile only, move it back into that profile in ~/.gitprofiles."
-        fi
+    # older versions linked ~/.gitconfig to a profile, and git writes through a link, so the include would go into that profile
+    # a link elsewhere is the user's own setup, so it stays
+    local config="$HOME/.gitconfig"
+    local profiles="$HOME/.gitprofiles"
+    if [[ -L $config ]] && [[ ! -e $config || "${config:A:h}" == "${profiles:A}" ]]; then
+        rm "$config"
     fi
 
     # git uses the last value it reads, and --add joins an earlier [include], so the include goes in a new section at the end

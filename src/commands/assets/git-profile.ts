@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process'
-import { appendFile, lstat, readFile, realpath, rm, writeFile } from 'node:fs/promises'
-import { basename, join } from 'node:path'
+import { appendFile, lstat, readFile, realpath, rm } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { linkProfile } from './link-profile'
 
@@ -33,38 +33,33 @@ async function readIncludePaths(configPath: string): Promise<string[]> {
     }
 }
 
-async function readSections(configPath: string): Promise<string[]> {
-    const stdout = await gitConfig(configPath, ['--list', '--name-only'])
-    const keys = stdout.split('\n').filter((key) => key.length > 0)
-    const sections = keys.map((key) => key.slice(0, key.lastIndexOf('.')))
-    return [...new Set(sections)]
+/** A link that leads nowhere holds no settings, so it is replaced like a link to a profile */
+async function readLinkTarget(configPath: string): Promise<string | undefined> {
+    try {
+        return await realpath(configPath)
+    } catch (error) {
+        if (error.code === 'ENOENT' || error.code === 'ELOOP') {
+            return undefined
+        }
+
+        throw error
+    }
 }
 
-/** Older versions linked ~/.gitconfig to a profile, so its sections mix what `install` wrote with what belongs to that profile only */
-async function detachSymlinkedConfig(configPath: string): Promise<string | undefined> {
+/** Older versions linked ~/.gitconfig to a profile, and git writes through a link, so the include would go into that profile. A link elsewhere is the user's own setup, so it stays. */
+async function isProfileLink(configPath: string, profilesPath: string): Promise<boolean> {
     const linked = await isSymlink(configPath)
     if (!linked) {
-        return undefined
+        return false
     }
 
-    const linkTarget = await realpath(configPath)
-    const content = await readFile(configPath, 'utf-8')
-    await rm(configPath)
-    await writeFile(configPath, content, 'utf-8')
-
-    const sections = await readSections(configPath)
-    if (sections.includes('user')) {
-        await gitConfig(configPath, ['--remove-section', 'user'])
+    const target = await readLinkTarget(configPath)
+    if (target === undefined) {
+        return true
     }
 
-    const sharedSections = sections.filter((section) => section !== 'user')
-    if (sharedSections.length === 0) {
-        return undefined
-    }
-
-    const profileName = basename(linkTarget)
-    const sectionList = sharedSections.join(', ')
-    return `~/.gitconfig is now a regular file. It keeps these sections from the profile '${profileName}', and they now apply to every profile: ${sectionList}. If a section is for one profile only, move it back into that profile in ~/.gitprofiles.`
+    const profilesFolder = await realpath(profilesPath)
+    return dirname(target) === profilesFolder
 }
 
 async function readConfigText(configPath: string): Promise<string> {
@@ -93,13 +88,17 @@ async function moveIncludeToEnd(configPath: string): Promise<void> {
     await appendFile(configPath, `${separator}${INCLUDE_SECTION}`, 'utf-8')
 }
 
-export async function activateGitProfile(profileName: string, home: string): Promise<string | undefined> {
+export async function activateGitProfile(profileName: string, home: string): Promise<void> {
     const configPath = join(home, '.gitconfig')
-    const migrationNotice = await detachSymlinkedConfig(configPath)
+    const profilesPath = join(home, '.gitprofiles')
+    const profileLink = await isProfileLink(configPath, profilesPath)
+    if (profileLink) {
+        await rm(configPath)
+    }
+
     await moveIncludeToEnd(configPath)
 
-    const profilePath = join(home, '.gitprofiles', profileName)
-    const activePath = join(home, '.gitprofiles', '.active')
+    const profilePath = join(profilesPath, profileName)
+    const activePath = join(profilesPath, '.active')
     await linkProfile(profilePath, activePath)
-    return migrationNotice
 }

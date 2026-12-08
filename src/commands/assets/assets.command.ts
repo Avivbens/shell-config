@@ -120,10 +120,7 @@ export class AssetsCommand extends CommandRunner {
                         encoding: 'utf-8',
                     })
 
-                    const migrationNotice = await activateGitProfile(profileName, homedir())
-                    if (migrationNotice) {
-                        this.logger.warn(migrationNotice)
-                    }
+                    await activateGitProfile(profileName, homedir())
 
                     break
                 }
