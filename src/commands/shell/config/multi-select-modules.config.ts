@@ -3,7 +3,6 @@ import type { IShellModule } from '@models/shell-module.model'
 import { EXTENDS_MODULES_DIR_PATH, SHELL_MODULES_OPTIONS } from './shell-modules.config'
 
 export const MULTI_SELECT_MODULES_PROMPT = async (currentConfig: string[]): Promise<IShellModule[]> => {
-    // map of all modules by their workspace file path
     const currentConfigMap = currentConfig.reduce<Record<string, boolean>>((acc, module) => {
         const workspaceFilePath = `${EXTENDS_MODULES_DIR_PATH}/${module}`
         acc[workspaceFilePath] = true
