@@ -4,8 +4,8 @@ prev:
     link: '/app/commands/assets'
 
 next:
-    text: 'Update Command'
-    link: '/app/commands/update'
+    text: 'Info Command'
+    link: '/app/commands/info'
 ---
 
 # External Command
