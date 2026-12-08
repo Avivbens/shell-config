@@ -6,6 +6,13 @@ fail() {
   exit 1
 }
 
+# the binaries run on Node 24, which needs macOS 13.5 or later
+macos_version="$(sw_vers -productVersion)"
+IFS=. read -r macos_major macos_minor _ <<< "$macos_version"
+if [ "$macos_major" -lt 13 ] || { [ "$macos_major" -eq 13 ] && [ "${macos_minor:-0}" -lt 5 ]; }; then
+  fail "needs macOS 13.5 or later, this Mac runs $macos_version"
+fi
+
 function grant_permissions(){
   sudo chown -R "$USER":admin "$1"
   sudo chmod -R 770 "$1"
