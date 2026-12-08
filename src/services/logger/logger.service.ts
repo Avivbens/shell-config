@@ -7,12 +7,8 @@ import { Injectable, Scope } from '@nestjs/common'
 import { COLORS_CONFIG, Color } from './logger.config'
 
 /**
- * Resolve a writable directory for the log file, computed once at module load.
- *
- * The primary location lives under the shell-config base dir, but an earlier elevated (sudo /
- * BeyondTrust) run can leave it owned by root and unwritable for a normal user — which would
- * otherwise make every log line silently vanish. Fall back to the per-user macOS logs dir, then the
- * temp dir, so logging always lands somewhere the current user can write.
+ * An earlier elevated (sudo / BeyondTrust) run can leave the base dir owned by root and unwritable.
+ * Fall back to the per-user logs dir, then the temp dir, so log lines never vanish.
  */
 const resolveLogDir = (): string => {
     const candidates = [
@@ -27,7 +23,7 @@ const resolveLogDir = (): string => {
             accessSync(dir, constants.W_OK)
             return dir
         } catch {
-            /** Not writable (e.g. root-owned from an elevated run) — try the next candidate. */
+            /** Not writable, so try the next candidate. */
         }
     }
 
@@ -62,17 +58,10 @@ export class LoggerService {
     }
     public debug(message: string) {
         const generatedMessage = this.generateMessage(message)
-        // console.debug(message)
         this.writeToLog(`DEBUG | ${generatedMessage}`)
     }
 
-    /**
-     * Append a line to the log file, best-effort.
-     *
-     * These calls are fire-and-forget, so the `.catch` is essential: a write failure (e.g. EACCES
-     * when `logs/` was created by an earlier elevated run and is now owned by root) must degrade to
-     * "no file logging" rather than surfacing as an unhandled promise rejection that crashes the CLI.
-     */
+    /** Fire-and-forget, so the `.catch` is essential: an unhandled rejection from a failed write would crash the CLI. */
     private writeToLog(line: string): void {
         appendFile(this.logPath, `${line}\n`, { mode: 0o770 }).catch(() => {})
     }

@@ -40,11 +40,7 @@ export async function isSameFolder(first: string, second: string): Promise<boole
     return firstReal === secondReal
 }
 
-/**
- * Copy bundled asset to target directory, support directories and files
- * @param path - path to asset relative to this project root, use {@link resolveBundledAsset}
- * @param target - path to copy asset to
- */
+/** `path` comes from {@link resolveBundledAsset}, which resolves it against the project root. */
 export async function copyBundledAsset(path: string, target: string, logger: LoggerService, round = 0) {
     try {
         const isDir = (await stat(path)).isDirectory()

@@ -143,9 +143,6 @@ export const SELECT_PROMPT_RENDERER = createPrompt(
         const [status, setStatus] = useState<'pending' | 'done'>('pending')
         const [items, setItems] = useState<ReadonlyArray<Item<Value>>>(choices.map((choice) => ({ ...choice })))
 
-        /**
-         * Calculated values
-         */
         const allInstructions = additionalInstructions(theme).concat(DEFAULT_TOP_KEYS(theme))
         const limitedPageSize = Math.floor(Math.min(WINDOW_HEIGHT() - 7 - allInstructions.length / 2, pageSize))
 
@@ -164,46 +161,27 @@ export const SELECT_PROMPT_RENDERER = createPrompt(
         const [showHelpTip, setShowHelpTip] = useState(true)
         const [errorMsg, setError] = useState<string>()
 
-        // #region Events
-        /**
-         * Event Handling
-         */
         useKeypress(async (key) => {
             switch (true) {
-                /**
-                 * Handle proceed with Enter
-                 */
                 case isEnterKey(key): {
                     const selection = items.filter(isChecked)
                     const isValid = await validate([...selection])
 
-                    /**
-                     * non-selected case
-                     */
                     if (required && !items.some(isChecked)) {
                         setError('At least one choice must be selected')
                         return
                     }
 
-                    /**
-                     * valid case
-                     */
                     if (isValid === true) {
                         setStatus('done')
                         done(selection.map((choice) => choice.value))
                         return
                     }
 
-                    /**
-                     * invalid case
-                     */
                     setError(isValid || 'You must select a valid value')
                     return
                 }
 
-                /**
-                 * Handle scrolling
-                 */
                 case isUpKey(key) || isDownKey(key): {
                     if (
                         loop ||
@@ -220,9 +198,6 @@ export const SELECT_PROMPT_RENDERER = createPrompt(
                     return
                 }
 
-                /**
-                 * Handle select item
-                 */
                 case isSpaceKey(key): {
                     setError(undefined)
                     setShowHelpTip(false)
@@ -230,9 +205,6 @@ export const SELECT_PROMPT_RENDERER = createPrompt(
                     return
                 }
 
-                /**
-                 * Select all - with toggle
-                 */
                 case 'a' === key.name: {
                     const selectAll = items.some((choice) => isSelectable(choice) && !choice.checked)
 
@@ -240,17 +212,11 @@ export const SELECT_PROMPT_RENDERER = createPrompt(
                     return
                 }
 
-                /**
-                 * Invert selection
-                 */
                 case 'i' === key.name: {
                     setItems(items.map(toggle))
                     return
                 }
 
-                /**
-                 * Handle special keys
-                 */
                 default: {
                     specialKeysHandler?.({
                         key,
@@ -270,10 +236,6 @@ export const SELECT_PROMPT_RENDERER = createPrompt(
             }
         })
 
-        // #region Render
-        /**
-         * Render the prompt
-         */
         const page = usePagination<Item<Value>>({
             items,
             active,
@@ -297,10 +259,6 @@ export const SELECT_PROMPT_RENDERER = createPrompt(
             loop,
         })
 
-        // #region Done
-        /**
-         * Handle done status
-         */
         const parsedMessage = theme.style.message(message)
         if (status === 'done') {
             const selection = items.filter(isChecked)
@@ -309,10 +267,6 @@ export const SELECT_PROMPT_RENDERER = createPrompt(
             return `${prefix} ${parsedMessage} ${answer}`
         }
 
-        // #region HelpTip
-        /**
-         * Handle help tip
-         */
         const shouldShowInstructions =
             theme.helpMode === 'always' || (theme.helpMode === 'auto' && showHelpTip && instructions)
 
@@ -341,10 +295,6 @@ export const SELECT_PROMPT_RENDERER = createPrompt(
             firstRender.current = false
         }
 
-        // #region Error
-        /**
-         * Handle error message
-         */
         const error = !errorMsg ? '' : `\n${theme.style.error(errorMsg)}`
 
         return `${prefix} ${parsedMessage}${shouldShowInstructions ? helpTipTopBox : ''}${page}${helpTipBottom}${error}${ansiEscapes.cursorHide}`
