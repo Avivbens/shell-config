@@ -1,7 +1,7 @@
 import ansiEscapes from 'ansi-escapes'
 import boxen from 'boxen'
 import chalk from 'chalk'
-import { WINDOW_HIGHT } from '@common/constants'
+import { WINDOW_HEIGHT } from '@common/constants'
 import type { KeypressEvent } from '@inquirer/core'
 import {
     Separator,
@@ -146,7 +146,7 @@ export const SELECT_PROMPT_RENDERER = createPrompt(
          * Calculated values
          */
         const allInstructions = additionalInstructions(theme).concat(DEFAULT_TOP_KEYS(theme))
-        const limitedPageSize = Math.floor(Math.min(WINDOW_HIGHT() - 7 - allInstructions.length / 2, pageSize))
+        const limitedPageSize = Math.floor(Math.min(WINDOW_HEIGHT() - 7 - allInstructions.length / 2, pageSize))
 
         const bounds = useMemo(() => {
             const first = items.findIndex(isSelectable)
