@@ -1,4 +1,3 @@
-/* eslint-disable no-useless-escape */
 import { Command, CommandRunner, Option } from 'nest-commander'
 import { spawn } from 'node:child_process'
 import { mkdir, readdir, rename, rm } from 'node:fs/promises'
@@ -13,6 +12,7 @@ import { CheckUpdateService } from '@services/check-update.service'
 import { InjectLogger, LoggerService } from '@services/logger'
 import { isLaunchable } from './config/launch-check'
 import { pickReleaseAsset } from './config/release-asset'
+import { parseTargetVersion } from './config/target-version'
 import {
     DOWNLOADED_BIN_DIR,
     DOWNLOADS_DIR,
@@ -153,16 +153,7 @@ export class UpdateCommand extends CommandRunner {
         description: 'Select update version',
     })
     private getVersion(version: string): string {
-        if (version === 'latest') {
-            return 'latest'
-        }
-
-        const parsedVersion = version.match(/v?(\d+\.\d+\.\d+)(\-beta\.\d+)?/)
-        const [, target, suffixBeta] = parsedVersion ?? []
-        if (!target) {
-            throw new Error(`Invalid version: ${version}`)
-        }
-        return `v${target}${suffixBeta ?? ''}`
+        return parseTargetVersion(version)
     }
 
     @Option({
