@@ -63,26 +63,27 @@ type Choice<Value> = {
     active?: boolean
 }
 
-export type SpecialKeysHandlerInject = {
+/** `useState` is overloaded, so `ReturnType` picks the overload whose argument is optional. */
+type StateSetter<State> = (newValue: State) => void
+
+export type SpecialKeysHandlerInject<Value = unknown> = {
     key: KeypressEvent
-    items: Item<unknown>[]
+    items: ReadonlyArray<Item<Value>>
     active: number
     callbacks: {
-        setItems: (...params: any[]) => any
-        isNumberKey: (...params: any[]) => any
-        isSelectable: (...params: any[]) => any
-        setActive: (...params: any[]) => any
-        toggle: (...params: any[]) => any
-        check: (...params: any[]) => any
+        setItems: StateSetter<ReadonlyArray<Item<Value>>>
+        isNumberKey: typeof isNumberKey
+        isSelectable: typeof isSelectable
+        setActive: StateSetter<number>
+        toggle: typeof toggle
+        check: typeof check
     }
 }
-
-export type SelectableItem<Value = unknown> = Exclude<Item<Value>, Separator>
 
 export type SelectConfig<Value> = {
     message: string
     choices: ReadonlyArray<Item<Value>>
-    specialKeysHandler?: (payload: SpecialKeysHandlerInject) => void
+    specialKeysHandler?: (payload: SpecialKeysHandlerInject<Value>) => void
     instructions?: boolean
     additionalInstructions?: (theme: ReturnType<typeof makeTheme>) => string[]
 
@@ -212,7 +213,7 @@ export const SELECT_PROMPT_RENDERER = createPrompt(
                         let next = active
                         do {
                             next = (next + offset + items.length) % items.length
-                        } while (!isSelectable(items[next]!))
+                        } while (!isSelectable(items[next]))
                         setActive(next)
                     }
                     return
@@ -232,7 +233,7 @@ export const SELECT_PROMPT_RENDERER = createPrompt(
                  * Select all - with toggle
                  */
                 case 'a' === key.name: {
-                    const selectAll = items.some((choice) => isSelectable(choice) && !(<SelectableItem>choice).checked)
+                    const selectAll = items.some((choice) => isSelectable(choice) && !choice.checked)
 
                     setItems(items.map(check(selectAll)))
                     return
@@ -252,7 +253,7 @@ export const SELECT_PROMPT_RENDERER = createPrompt(
                 default: {
                     specialKeysHandler?.({
                         key,
-                        items: items as Item<unknown>[],
+                        items,
                         active,
                         callbacks: {
                             setItems,
@@ -314,7 +315,7 @@ export const SELECT_PROMPT_RENDERER = createPrompt(
         const shouldShowInstructions =
             theme.helpMode === 'always' || (theme.helpMode === 'auto' && showHelpTip && instructions)
 
-        const allInstructionsPairs: string[][] = allInstructions.reduce((acc, curr, i) => {
+        const allInstructionsPairs = allInstructions.reduce<string[][]>((acc, curr, i) => {
             if (i % 2 === 0) {
                 acc.push(allInstructions.slice(i, i + 2))
             }

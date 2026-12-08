@@ -1,11 +1,6 @@
 import chalk from 'chalk'
 import { inquirer } from '@common/inquirer'
-import type {
-    Item,
-    SelectConfig,
-    SelectableItem,
-    SpecialKeysHandlerInject,
-} from '@common/renderers/select-prompt.renderer'
+import type { Item, SelectConfig, SpecialKeysHandlerInject } from '@common/renderers/select-prompt.renderer'
 import { SELECT_PROMPT_RENDERER } from '@common/renderers/select-prompt.renderer'
 import { execPromise } from '@common/utils'
 import { Separator } from '@inquirer/core'
@@ -83,14 +78,19 @@ export const MULTI_SELECT_APPS_PROMPT = async (tags: ITag[]): Promise<IAppSetup[
 export const MULTI_SELECT_APPS_PROMPT_V2 = (tags: ITag[]): Promise<IAppSetup[]> => {
     const choices = BUILD_CHOICES_LIST(tags)
 
-    const specialKeysHandler = async ({ key, items, active }: SpecialKeysHandlerInject) => {
+    const specialKeysHandler = async ({ key, items, active }: SpecialKeysHandlerInject<IAppSetup>) => {
         const { name } = key
         switch (true) {
             /**
              * Handle open link
              */
             case 'o' === name: {
-                const { openUrl } = (<SelectableItem<IAppSetup> | undefined>items[active])?.value ?? {}
+                const item = items[active]
+                if (item === undefined || Separator.isSeparator(item)) {
+                    return
+                }
+
+                const { openUrl } = item.value
                 if (!openUrl) {
                     return
                 }
