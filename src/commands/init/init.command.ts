@@ -257,7 +257,7 @@ export class InitCommand extends CommandRunner {
 
             const disabledFiles = extendsFiles.filter((fileName: string) => fileName.endsWith('.disabled'))
 
-            const disabledFilesMap: Record<string, string> = disabledFiles.reduce((acc, curr) => {
+            const disabledFilesMap = disabledFiles.reduce<Record<string, string>>((acc, curr) => {
                 const originalName = curr.replace('.disabled', '')
                 acc[originalName] = curr
                 return acc
