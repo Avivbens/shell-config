@@ -18,6 +18,7 @@ import {
 } from './config/inputs.config'
 import { activateGitProfile } from './git-profile'
 import { linkProfile } from './link-profile'
+import type { TemplateValues } from './template-handle/models/replacement.enum'
 import { ReplacementTemplate } from './template-handle/models/replacement.enum'
 import { replaceInTemplate } from './template-handle/replace-in-template'
 
@@ -140,7 +141,7 @@ export class AssetsCommand extends CommandRunner {
         const gitKey = await ASK_FOR_GIT_KEY_PROMPT(profileName)
 
         const filePath = 'assets/.gitconfig.template'
-        const replacementObject: Partial<Record<ReplacementTemplate, string>> = {
+        const replacementObject: TemplateValues = {
             [ReplacementTemplate.FULL_NAME]: name,
             [ReplacementTemplate.EMAIL]: email,
             [ReplacementTemplate.GIT_KEY]: gitKey,
@@ -153,7 +154,7 @@ export class AssetsCommand extends CommandRunner {
         const artifactoryKey = await ASK_FOR_ARTIFACTORY_KEY_PROMPT(profileName)
 
         const filePath = 'assets/.npmrc.template'
-        const replacementObject: Partial<Record<ReplacementTemplate, string>> = {
+        const replacementObject: TemplateValues = {
             [ReplacementTemplate.ARTIFACTORY_AUTH]: artifactoryKey,
         }
         const newFileContent = await replaceInTemplate(filePath, replacementObject)
@@ -167,7 +168,7 @@ export class AssetsCommand extends CommandRunner {
         const artifactoryKey = await ASK_FOR_ARTIFACTORY_KEY_PROMPT(profileName)
 
         const filePath = 'assets/.npmrc.custom.template'
-        const replacementObject: Partial<Record<ReplacementTemplate, string>> = {
+        const replacementObject: TemplateValues = {
             [ReplacementTemplate.EMAIL]: email,
             [ReplacementTemplate.ARTIFACTORY_AUTH]: artifactoryKey,
             [ReplacementTemplate.CUSTOM_REGISTRY]: customRegistry,
