@@ -39,10 +39,31 @@ Pay attention to the password inputs if needed! _( 🔑 - key icon)_
 _For parallel mode, you will be asked to provide your password only once_
 :::
 
-## Options
+## Flags
 
--   `--no-parallel` - Disable parallel mode for applications installation.
--   `-p --parallel-count <parallelCount>` - Set the number of parallel application installations. The default is based on the number of CPU cores.
+### Resume an Install
+
+```bash
+shell-config install --resume
+```
+
+Continues the last install. It skips the app selection and installs only the apps that did not complete. The progress of each install is saved in `~/shell-config/logs/last-install.json`.
+
+### Parallel Count
+
+```bash
+shell-config install -p <count>
+```
+
+Sets the number of apps that install at the same time. `--parallel-count <count>` is the long form. The default is one for every 3 CPU cores, plus one, and at most 5. A count with a fraction is rounded down, and the lowest count is 1.
+
+### No Parallel
+
+```bash
+shell-config install --no-parallel
+```
+
+Installs one app at a time.
 
 ## Profiles
 
