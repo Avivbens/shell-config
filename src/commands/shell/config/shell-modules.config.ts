@@ -73,7 +73,7 @@ export const SHELL_MODULES_OPTIONS: IShellModule[] = [
     },
 ]
 
-export const MODULES_MAP: Record<string, IShellModule> = SHELL_MODULES_OPTIONS.reduce((acc, module) => {
+export const MODULES_MAP = SHELL_MODULES_OPTIONS.reduce<Record<string, IShellModule>>((acc, module) => {
     const { path } = module
     acc[path] = module
 

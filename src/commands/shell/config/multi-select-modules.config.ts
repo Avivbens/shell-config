@@ -4,14 +4,11 @@ import { EXTENDS_MODULES_DIR_PATH, SHELL_MODULES_OPTIONS } from './shell-modules
 
 export const MULTI_SELECT_MODULES_PROMPT = async (currentConfig: string[]): Promise<IShellModule[]> => {
     // map of all modules by their workspace file path
-    const currentConfigMap: Record<string, boolean> = currentConfig.reduce(
-        (acc, module) => {
-            const workspaceFilePath = `${EXTENDS_MODULES_DIR_PATH}/${module}`
-            acc[workspaceFilePath] = true
-            return acc
-        },
-        {} satisfies Record<string, boolean>,
-    )
+    const currentConfigMap = currentConfig.reduce<Record<string, boolean>>((acc, module) => {
+        const workspaceFilePath = `${EXTENDS_MODULES_DIR_PATH}/${module}`
+        acc[workspaceFilePath] = true
+        return acc
+    }, {})
 
     const choices = SHELL_MODULES_OPTIONS.map((module) => {
         const { name, description, path } = module
@@ -33,13 +30,10 @@ export const MULTI_SELECT_MODULES_PROMPT = async (currentConfig: string[]): Prom
             choices,
             pageSize: 10,
             filter: (input: IShellModule[]) => {
-                const modulesMap: Record<string, boolean> = input.reduce(
-                    (acc, module) => {
-                        acc[module.name] = true
-                        return acc
-                    },
-                    {} satisfies Record<string, boolean>,
-                )
+                const modulesMap = input.reduce<Record<string, boolean>>((acc, module) => {
+                    acc[module.name] = true
+                    return acc
+                }, {})
 
                 const toDisable = SHELL_MODULES_OPTIONS.filter((module) => {
                     const { name } = module
