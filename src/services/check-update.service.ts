@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios'
 import boxen from 'boxen'
+import { secondsToMilliseconds } from 'date-fns'
 import { lastValueFrom, timeout } from 'rxjs'
 import { clean, lt } from 'semver'
 import { GITHUB_RELEASES_API_URL, PACKAGE_VERSION } from '@common/constants'
@@ -12,7 +13,7 @@ import { InjectLogger } from './logger'
 import { LoggerService } from './logger/logger.service'
 
 /** Every command runs the check first. The axios `timeout` misses a connect that hangs inside its proxy agent, so the rxjs `timeout` bounds the whole request */
-const UPDATE_CHECK_TIMEOUT_MS = 3_000
+const UPDATE_CHECK_TIMEOUT_MS = secondsToMilliseconds(3)
 
 /** GitHub lists releases newest first */
 export function pickLatestVersion(releases: Release[], currentVersion: string): string | undefined {
