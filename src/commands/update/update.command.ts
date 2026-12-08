@@ -3,6 +3,7 @@ import { Command, CommandRunner, Option } from 'nest-commander'
 import { spawn } from 'node:child_process'
 import { mkdir, readdir, rename, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { exit } from 'node:process'
 import ora from 'ora'
 import { INIT_CHAIN } from '@commands/init-script/config/init-script.config'
 import { REDO_INIT_COMMAND_MESSAGE } from '@commands/init/config/init.config'
@@ -19,7 +20,7 @@ import {
     EXECUTABLE_PATH,
     RELOAD_MESSAGE,
 } from './config/update-script.config'
-import type { IUpdateCommandOptions } from './models/update-command.options'
+import { updateCommandOptionsSchema } from './models/update-command.options'
 
 @Command({
     name: 'update',
@@ -34,8 +35,14 @@ export class UpdateCommand extends CommandRunner {
         super()
     }
 
-    async run(inputs: string[], options: IUpdateCommandOptions): Promise<void> {
-        const { target, mute } = options
+    async run(inputs: string[], rawOptions: unknown): Promise<void> {
+        const parsed = updateCommandOptionsSchema.safeParse(rawOptions)
+        if (!parsed.success) {
+            this.logger.error(parsed.error.message)
+            exit(1)
+        }
+
+        const { target, mute } = parsed.data
 
         if (mute) {
             await this.checkUpdateService.checkForUpdates()

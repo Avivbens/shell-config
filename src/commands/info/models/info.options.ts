@@ -1,15 +1,8 @@
-export interface IInfoCommandOptions {
-    /**
-     * Open the homepage of the shell-config CLI
-     *
-     * @default false
-     */
-    homepage: boolean
+import { z } from 'zod'
 
-    /**
-     * Open the release notes of the shell-config CLI
-     *
-     * @default true
-     */
-    releaseNotes: boolean
-}
+export const infoCommandOptionsSchema = z.object({
+    homepage: z.boolean(),
+    releaseNotes: z.boolean(),
+})
+
+export type InfoCommandOptions = z.infer<typeof infoCommandOptionsSchema>

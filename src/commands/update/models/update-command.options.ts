@@ -1,13 +1,11 @@
-export interface IUpdateCommandOptions {
-    /**
-     * The target version to update to
-     * @default 'latest'
-     */
-    target: `v.${number}.${number}.${number}` | 'latest'
+import { z } from 'zod'
 
-    /**
-     * Whether to mute the update or not
-     * @default false
-     */
-    mute: boolean
-}
+/**
+ * `target` is a plain string because `getVersion` also returns beta tags such as `v2.0.0-beta.1`.
+ */
+export const updateCommandOptionsSchema = z.object({
+    target: z.string(),
+    mute: z.boolean(),
+})
+
+export type UpdateCommandOptions = z.infer<typeof updateCommandOptionsSchema>

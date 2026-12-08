@@ -23,7 +23,7 @@ import { MULTI_SELECT_APPS_PROMPT_V2 } from './config/multi-select-apps.config'
 import { HELP_BOX_MESSAGE, TASKS_CONFIG, defaultParallelCount, parseParallelCount } from './config/parallel.config'
 import { USER_TAGS_PROMPT } from './config/user-tags.config'
 import { runInstallSteps } from './install-steps'
-import { IInstallCommandOptions } from './models/install-command.options'
+import { installCommandOptionsSchema } from './models/install-command.options'
 import { InstallState, installStateSchema } from './models/install-state.schema'
 import { startSudoKeepAlive } from './sudo-keep-alive'
 
@@ -90,8 +90,14 @@ export class InstallCommand extends CommandRunner {
         return true
     }
 
-    async run(inputs: string[], options: IInstallCommandOptions): Promise<void> {
-        const { noParallel, parallelCount, resume } = options
+    async run(inputs: string[], rawOptions: unknown): Promise<void> {
+        const parsed = installCommandOptionsSchema.safeParse(rawOptions)
+        if (!parsed.success) {
+            this.logger.error(parsed.error.message)
+            exit(1)
+        }
+
+        const { noParallel, parallelCount, resume } = parsed.data
         await this.checkUpdateService.checkForUpdates()
 
         try {
