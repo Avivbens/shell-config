@@ -229,6 +229,7 @@ export class InitCommand extends CommandRunner {
 
         this.logger.debug(msg)
         try {
+            /** The installer script uses command substitution, so it needs a shell. */
             const { stderr, stdout } = await execPromise(BREW_INSTALLATION_COMMAND)
             this.logger.debug(`installBrew | stdout: ${stdout}`)
             this.logger.debug(`installBrew | stderr: ${stderr}`)
