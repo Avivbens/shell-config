@@ -10,28 +10,24 @@ import { SELECT_PROMPT_RENDERER } from '@common/renderers/select-prompt.renderer
 import { execPromise } from '@common/utils'
 import { Separator } from '@inquirer/core'
 import type { IAppSetup } from '@models/app-setup.model'
-import type { IGroup } from '@models/group.model'
 import type { ITag } from '@models/tag.model'
 import { APPS_CONFIG } from './apps.config'
 
 const BUILD_CHOICES_LIST = (tags: ITag[]): Item<IAppSetup>[] => {
-    const tagsMap: Partial<Record<ITag, true>> = tags.reduce((acc, tag) => {
+    const tagsMap = tags.reduce<Partial<Record<ITag, true>>>((acc, tag) => {
         acc[tag] = true
         return acc
     }, {})
 
     const dropPaid: boolean = tagsMap['NON-PAID: drop all paid apps selections'] ?? false
 
-    const groups: Record<IGroup, IAppSetup[]> = APPS_CONFIG.reduce(
-        (acc, app) => {
-            const { group } = app
-            acc[group] ??= []
-            acc[group].push(app)
+    const groups = APPS_CONFIG.reduce<Record<string, IAppSetup[]>>((acc, app) => {
+        const { group } = app
+        acc[group] ??= []
+        acc[group].push(app)
 
-            return acc
-        },
-        {} as Record<IGroup, IAppSetup[]>,
-    )
+        return acc
+    }, {})
 
     const choices: Item<IAppSetup>[] = Object.entries(groups).flatMap(([groupName, group]) => {
         const value = group.map((app) => {
@@ -48,11 +44,13 @@ const BUILD_CHOICES_LIST = (tags: ITag[]): Item<IAppSetup>[] => {
             const parsedDeps = deps ? chalk.red(` (${deps.join(', ')} Required)`) : ''
             const parsedPaid = paid ? ` - ${chalk.bgRed('Paid')}` : ''
 
-            return {
+            const item: Item<IAppSetup> = {
                 name: `${name}${parsedDescription}${parsedDeps}${parsedPaid}`,
                 checked: checked(),
                 value: app,
-            } as Item<IAppSetup>
+            }
+
+            return item
         })
 
         return [new Separator(`----- ${groupName} -----`), ...value]

@@ -29,10 +29,7 @@ export const APPS_CONFIG: Readonly<IAppSetup[]> = [
     ...PYTHON,
 ] as const
 
-export const APPS_CONFIG_MAP = APPS_CONFIG.reduce(
-    (acc, app) => {
-        acc[app.name] = app
-        return acc
-    },
-    {} as Record<string, IAppSetup>,
-)
+export const APPS_CONFIG_MAP = APPS_CONFIG.reduce<Record<string, IAppSetup>>((acc, app) => {
+    acc[app.name] = app
+    return acc
+}, {})
