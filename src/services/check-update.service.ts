@@ -13,7 +13,7 @@ import { Injectable } from '@nestjs/common'
 import { InjectLogger } from './logger'
 import { LoggerService } from './logger/logger.service'
 
-/** Every command runs the check first. The axios `timeout` misses a connect that hangs inside its proxy agent, so the rxjs `timeout` bounds the whole request */
+/** Every command runs the check first. The axios `timeout` misses a connect that hangs inside its proxy agent, so the rxjs `timeout` bounds the whole request. */
 const UPDATE_CHECK_TIMEOUT_MS = secondsToMilliseconds(3)
 
 /** GitHub lists releases newest first */

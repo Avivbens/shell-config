@@ -14,11 +14,6 @@ export const AVAILABLE_TAGS = [
 
 export type ITag = (typeof AVAILABLE_TAGS)[number]
 
-/**
- * Holds all deps for a specific tag
- *
- * @example <TAG>: [<TAG_DEPS>]
- */
 export const TAGS_DEPS: Partial<Record<ITag, ITag[]>> = {
     'python-engineering': ['engineering'],
     'node-engineering': ['engineering'],
