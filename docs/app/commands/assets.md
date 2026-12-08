@@ -4,8 +4,8 @@ prev:
   link: '/app/commands/shell'
 
 next:
-  text: 'Update Command'
-  link: '/app/commands/update'
+  text: 'External Command'
+  link: '/app/commands/external'
 ---
 
 <script setup>

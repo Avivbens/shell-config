@@ -20,6 +20,10 @@ export const SIDEBAR: DefaultTheme.Sidebar = [
                 link: '/assets',
             },
             {
+                text: 'External',
+                link: '/external',
+            },
+            {
                 text: 'Update',
                 link: '/update',
             },

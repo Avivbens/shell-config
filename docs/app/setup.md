@@ -26,4 +26,5 @@ sudo -v && /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/avivbens
 -   [Install Apps](/app/commands/install)
 -   [Setup Shell](/app/commands/shell)
 -   [Manage Assets - gitconfig & npmrc](/app/commands/assets)
+-   [Add Your Own Scripts](/app/commands/external)
 -   [Switch CLI Versions / Update](/app/commands/update)
