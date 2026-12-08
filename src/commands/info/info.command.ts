@@ -1,6 +1,6 @@
 import { Command, CommandRunner, Option } from 'nest-commander'
 import { exit } from 'node:process'
-import { execPromise } from '@common/utils'
+import { execFilePromise } from '@common/utils'
 import { InjectLogger, LoggerService } from '@services/logger'
 import { HOMEPAGE_URL, RELEASE_NOTES_URL } from './config/cli-assets.config'
 import { IInfoCommandOptions } from './models/info.options'
@@ -37,8 +37,7 @@ export class InfoCommand extends CommandRunner {
 
     private async openAsset(asset: string): Promise<void> {
         try {
-            const command = `open "${asset}"`
-            await execPromise(command)
+            await execFilePromise('open', [asset])
         } catch (error) {
             this.logger.debug(`Error openAsset | error: ${error.stack}`)
             throw error
