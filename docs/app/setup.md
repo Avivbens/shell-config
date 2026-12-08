@@ -21,6 +21,14 @@ Requires macOS 13.5 or later.
 sudo -v && /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/avivbens/shell-config/HEAD/src/scripts/init.sh)"
 ```
 
+### Apple Silicon and Intel
+
+The install picks the native build for your Mac's hardware, Apple Silicon or Intel.
+
+On Apple Silicon, the install also adds Rosetta. Some apps in the [install command](/app/commands/install) are built only for Intel, and they need it.
+
+`shell-config init` installs Homebrew only on Apple Silicon. On an Intel Mac, [install Homebrew](https://brew.sh) by hand before you run the install command.
+
 ### Following Steps
 
 -   [Install Apps](/app/commands/install)
