@@ -3,7 +3,7 @@ import { exit } from 'node:process'
 import { execFilePromise } from '@common/utils'
 import { InjectLogger, LoggerService } from '@services/logger'
 import { HOMEPAGE_URL, RELEASE_NOTES_URL } from './config/cli-assets.config'
-import { IInfoCommandOptions } from './models/info.options'
+import { infoCommandOptionsSchema } from './models/info.options'
 
 @Command({
     name: 'info',
@@ -44,9 +44,15 @@ export class InfoCommand extends CommandRunner {
         }
     }
 
-    async run(inputs: string[], options: IInfoCommandOptions): Promise<void> {
+    async run(inputs: string[], rawOptions: unknown): Promise<void> {
+        const parsed = infoCommandOptionsSchema.safeParse(rawOptions)
+        if (!parsed.success) {
+            this.logger.error(parsed.error.message)
+            exit(1)
+        }
+
         try {
-            const { homepage, releaseNotes } = options
+            const { homepage, releaseNotes } = parsed.data
             if (homepage) {
                 return await this.openAsset(HOMEPAGE_URL)
             }
