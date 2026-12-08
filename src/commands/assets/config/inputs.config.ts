@@ -1,7 +1,7 @@
 /* eslint-disable no-useless-escape */
 import { inquirer } from '@common/inquirer'
-import type { AvailableActionIds } from './ constants.config'
-import { AVAILABLE_ACTIONS } from './ constants.config'
+import type { AvailableActionIds } from './constants.config'
+import { AVAILABLE_ACTIONS } from './constants.config'
 
 /** The name becomes a file in ~/.gitprofiles or ~/.npmrcs, beside the .active link */
 export function validateProfileName(value: string): true | string {

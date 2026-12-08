@@ -4,8 +4,8 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { CheckUpdateService } from '@services/check-update.service'
 import { InjectLogger, LoggerService } from '@services/logger'
-import type { AvailableActionIds } from './config/ constants.config'
-import { GIT_PROFILES_TARGET, HELP_BOX_MESSAGE, NPM_PROFILES_TARGET } from './config/ constants.config'
+import type { AvailableActionIds } from './config/constants.config'
+import { GIT_PROFILES_TARGET, HELP_BOX_MESSAGE, NPM_PROFILES_TARGET } from './config/constants.config'
 import {
     ASK_FOR_ARTIFACTORY_KEY_PROMPT,
     ASK_FOR_CUSTOM_REGISTRY_AUTH_PROMPT,
