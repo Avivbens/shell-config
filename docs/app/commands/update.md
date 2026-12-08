@@ -1,7 +1,7 @@
 ---
 prev:
-  text: 'Assets Command'
-  link: '/app/commands/assets'
+    text: 'Assets Command'
+    link: '/app/commands/assets'
 
 next: false
 ---
@@ -34,16 +34,10 @@ shell-config update -t <VERSION_HERE>
 shell-config update -m
 ```
 
-## Examples
+## After an Update
 
-### Post Install / Update Process
+`update` runs `shell-config init` in the same terminal, so the new version can apply its setup and any migration. It may ask for your password.
 
-After Updating the CLI version, a new terminal window will be opened, executing the following:
+If `init` fails, `update` prints the command to run it again.
 
-![Post Update](/post-update.png)
-
-### Support Future Migration Scripts
-
-Then, a new terminal window will be opened, so the new CLI can set any migration script, if needed. The following command would be executed:
-
-![Post Update Run](/post-update-run.png)
+When it finishes, run `reload` to load the new version in that shell.
