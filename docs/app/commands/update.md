@@ -1,7 +1,7 @@
 ---
 prev:
-    text: 'External Command'
-    link: '/app/commands/external'
+    text: 'Info Command'
+    link: '/app/commands/info'
 
 next: false
 ---
