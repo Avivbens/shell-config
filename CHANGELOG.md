@@ -1,3 +1,10 @@
+## [3.0.1](https://github.com/Avivbens/shell-config/compare/v3.0.0...v3.0.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **git:** support new `auto` git profile mode ([30446e4](https://github.com/Avivbens/shell-config/commit/30446e481f4d3f89e14ac6b54065954a35938354))
+
 # [3.0.0](https://github.com/Avivbens/shell-config/compare/v2.24.3...v3.0.0) (2026-12-08)
 
 
