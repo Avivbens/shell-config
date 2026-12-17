@@ -1,11 +1,11 @@
 ---
 prev:
-  text: 'Shell Command'
-  link: '/app/commands/shell'
+    text: 'Shell Command'
+    link: '/app/commands/shell'
 
 next:
-  text: 'External Command'
-  link: '/app/commands/external'
+    text: 'External Command'
+    link: '/app/commands/external'
 ---
 
 <script setup>
@@ -37,11 +37,29 @@ Both `gitconfig` and `npmrc` assets support multi profiles.
 
 You can create as many profiles as you wish, and simply switch between them using the `npmrc` NPM package / `swgit` command for `gitprofile`.
 
+### Pick the Git Profile per Repository
+
+A profile can select another profile for each repository with `includeIf`. Create `~/.gitprofiles/auto`:
+
+```ini
+[include]
+	path = ~/.gitprofiles/personal
+[includeIf "hasconfig:remote.*.url:https://github.com/my-company/**"]
+	path = ~/.gitprofiles/work
+[includeIf "gitdir:~/dev/work/"]
+	path = ~/.gitprofiles/work
+```
+
+- Run `swgit auto` to turn it on.
+- Git uses the last value it reads, so the default profile comes first.
+- The `gitdir` rule covers a repository that has no remote yet.
+- Run `swgit <profile>` to use one profile in all repositories.
+
 ## Assets
 
--   [Git Profile](https://github.com/Avivbens/shell-config/tree/HEAD/assets/.gitconfig.template)
--   [npmrc Default](https://github.com/Avivbens/shell-config/tree/HEAD/assets/.npmrc.template)
--   [npmrc Custom](https://github.com/Avivbens/shell-config/tree/HEAD/assets/.npmrc.custom.template)
+- [Git Profile](https://github.com/Avivbens/shell-config/tree/HEAD/assets/.gitconfig.template)
+- [npmrc Default](https://github.com/Avivbens/shell-config/tree/HEAD/assets/.npmrc.template)
+- [npmrc Custom](https://github.com/Avivbens/shell-config/tree/HEAD/assets/.npmrc.custom.template)
 
 ## Examples
 

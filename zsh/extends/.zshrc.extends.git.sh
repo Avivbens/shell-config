@@ -148,10 +148,9 @@ function clonets() {
     pm_install
 }
 
-# show current email config
-echo "\nCurrent git email config:"
-# git fails loudly until ~/.gitconfig exists, as on a fresh Mac
-git config --global --includes -l 2>/dev/null | grep 'email'
+# a profile can pick the email per repo with includeIf, which --global does not read, so this shows the email of the current folder
+echo "\nGit email for this folder:"
+git config user.email
 echo "\n"
 
 # show current npmrc config
