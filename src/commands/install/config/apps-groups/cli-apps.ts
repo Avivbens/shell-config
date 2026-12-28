@@ -145,6 +145,7 @@ export const CLI_APPS: Readonly<IAppSetup[]> = [
         tags: ['node-engineering', 'devops'],
         openUrl: () => BREW_HOME('colima'),
         commands: () => [BREW_INSTALL('colima')],
+        deps: ['Docker'],
     },
     {
         name: 'Terraform',
