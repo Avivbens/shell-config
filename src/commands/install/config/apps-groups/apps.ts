@@ -1,5 +1,12 @@
 import type { IAppSetup } from '@models/app-setup.model'
-import { BREW_CASK, BREW_HOME, BROW_CASK, MAS_APP_STORE, OPEN_BROWSER_LINK } from '../common-commands'
+import {
+    BREW_CASK,
+    BREW_HOME,
+    BROW_CASK,
+    MAS_APP_STORE,
+    OPEN_APP_STORE_APP_LINK,
+    OPEN_BROWSER_LINK,
+} from '../common-commands'
 
 export const APPS: Readonly<IAppSetup[]> = [
     {
@@ -133,6 +140,14 @@ export const APPS: Readonly<IAppSetup[]> = [
         paid: true,
         openUrl: () => BREW_HOME('aldente', true),
         commands: () => [BREW_CASK('aldente')],
+    },
+    {
+        name: 'AllMyBatteries',
+        description: 'Monitor the battery levels of your Apple devices and Bluetooth accessories',
+        group: 'apps',
+        tags: ['super-user'],
+        openUrl: () => OPEN_APP_STORE_APP_LINK('allmybatteries/id1621263412'),
+        commands: () => MAS_APP_STORE('1621263412'),
     },
     {
         name: 'TextSniper',
