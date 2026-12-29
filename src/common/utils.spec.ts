@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { isSameFolder, resolveBundledAsset } from './utils'
+import { isSameFolder, resolveBundledAsset, runInteractive } from './utils'
 
 interface BundleTree {
     root: string
@@ -99,6 +99,26 @@ describe('utils', () => {
             const same = await isSameFolder(missing, folder)
 
             expect(same).toBe(false)
+        })
+    })
+
+    describe('runInteractive', () => {
+        it('should resolve when the command succeeds', async () => {
+            const res = runInteractive('true', [])
+
+            await expect(res).resolves.toBeUndefined()
+        })
+
+        it('should reject with the exit code, so a cancelled passphrase stops the setup', async () => {
+            const res = runInteractive('sh', ['-c', 'exit 3'])
+
+            await expect(res).rejects.toThrow('sh exited with code 3')
+        })
+
+        it('should reject when the command does not exist', async () => {
+            const res = runInteractive('no-such-command', [])
+
+            await expect(res).rejects.toThrow('ENOENT')
         })
     })
 })

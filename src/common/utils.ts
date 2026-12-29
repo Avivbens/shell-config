@@ -1,4 +1,4 @@
-import { exec, execFile } from 'node:child_process'
+import { exec, execFile, spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, readdir, realpath, stat, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
@@ -65,3 +65,31 @@ export async function copyBundledAsset(path: string, target: string, logger: Log
 export const execPromise = promisify(exec)
 
 export const execFilePromise = promisify(execFile)
+
+export async function openUrl(url: string): Promise<void> {
+    await execFilePromise('open', [url])
+}
+
+export async function copyToClipboard(text: string): Promise<void> {
+    const copy = execFilePromise('pbcopy')
+    copy.child.stdin?.end(text)
+    await copy
+}
+
+/** The command gets the terminal itself, so a passphrase goes to it and never through this process */
+export function runInteractive(command: string, args: readonly string[]): Promise<void> {
+    return new Promise((settle, reject) => {
+        const child = spawn(command, args, { stdio: 'inherit' })
+
+        child.on('error', reject)
+
+        child.on('close', (code) => {
+            if (code === 0) {
+                settle()
+                return
+            }
+
+            reject(new Error(`${command} exited with code ${code}`))
+        })
+    })
+}

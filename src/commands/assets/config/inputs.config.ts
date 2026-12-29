@@ -1,7 +1,7 @@
 /* eslint-disable no-useless-escape */
 import { inquirer } from '@common/inquirer'
-import type { AvailableActionIds } from './constants.config'
-import { AVAILABLE_ACTIONS } from './constants.config'
+import type { AvailableActionIds, KeySource } from './constants.config'
+import { AVAILABLE_ACTIONS, KEY_SOURCES } from './constants.config'
 
 /** The name becomes a file in ~/.gitprofiles or ~/.npmrcs, beside the .active link */
 export function validateProfileName(value: string): true | string {
@@ -81,6 +81,45 @@ export const ASK_FOR_NAME_PROMPT = async (): Promise<string> => {
     ])
 
     return name
+}
+
+export const SELECT_KEY_SOURCE_PROMPT = async (): Promise<KeySource> => {
+    const { source } = await inquirer.prompt([
+        {
+            type: 'list',
+            name: 'source',
+            message: 'Select how to sign your commits',
+            choices: KEY_SOURCES,
+        },
+    ])
+
+    return source
+}
+
+export const SELECT_GIT_PROFILE_PROMPT = async (profileNames: readonly string[]): Promise<string> => {
+    const { name } = await inquirer.prompt([
+        {
+            type: 'list',
+            name: 'name',
+            message: 'Select the git profile',
+            choices: profileNames,
+        },
+    ])
+
+    return name
+}
+
+export const CONFIRM_REPLACE_KEY_PROMPT = async (profileName: string, currentKey: string): Promise<boolean> => {
+    const { replace } = await inquirer.prompt([
+        {
+            type: 'confirm',
+            name: 'replace',
+            message: `${profileName} already signs with ${currentKey}. Replace it?`,
+            default: false,
+        },
+    ])
+
+    return replace
 }
 
 export const ASK_FOR_GIT_KEY_PROMPT = async (profileName: string): Promise<string> => {
