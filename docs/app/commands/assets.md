@@ -55,6 +55,21 @@ A profile can select another profile for each repository with `includeIf`. Creat
 - The `gitdir` rule covers a repository that has no remote yet.
 - Run `swgit <profile>` to use one profile in all repositories.
 
+## Sign Your Commits with SSH
+
+Select **Set up an SSH signing key for a git profile**, then select the profile. A new git profile offers the same setup.
+
+1. The command creates a key in `~/.ssh/git/<profile>_signing`. If the key exists, the command uses it again.
+1. Enter a passphrase twice to create the key, and once more to save it in the macOS Keychain.
+1. The command turns on commit signing in that profile only.
+1. The command copies the public key and opens the [GitHub page for a new SSH key](https://github.com/settings/ssh/new). Set **Key type** to **Signing Key**, then paste the key.
+
+The **Git Signing** [shell module](/app/commands/shell) loads the keys in `~/.ssh/git/` from the Keychain when a shell starts. Thus, git does not ask for the passphrase after a restart. To add a key of your own, put the key pair in that folder and save its passphrase:
+
+```bash
+/usr/bin/ssh-add --apple-use-keychain ~/.ssh/git/<key>
+```
+
 ## Assets
 
 - [Git Profile](https://github.com/Avivbens/shell-config/tree/HEAD/assets/.gitconfig.template)

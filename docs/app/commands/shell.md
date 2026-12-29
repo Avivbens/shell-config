@@ -1,11 +1,11 @@
 ---
 prev:
-  text: 'Install Command'
-  link: '/app/commands/install'
+    text: 'Install Command'
+    link: '/app/commands/install'
 
 next:
-  text: 'Assets Command'
-  link: '/app/commands/assets'
+    text: 'Assets Command'
+    link: '/app/commands/assets'
 ---
 
 <script setup>
@@ -28,19 +28,20 @@ Enable / disable the modules according to your preferences, by using the arrow k
 
 ## Modules
 
--   [Angular](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.angular.sh)
--   [Git](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.git.sh)
--   [Git Worktree](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.git-worktree.sh)
--   [GitHub CLI](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.github.sh)
--   [Kubectl](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.kubectl.sh)
--   [MongoDB](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.mongo.sh)
--   [Nest](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.nest.sh)
--   [Network](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.network.sh)
--   [NPM](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.npm.sh)
--   [Python](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.python.sh)
--   [Redis](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.redis.sh)
--   [Theme](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.theme.sh)
--   [VSCode](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.vscode.sh)
+- [Angular](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.angular.sh)
+- [Git](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.git.sh)
+- [Git Worktree](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.git-worktree.sh)
+- [Git Signing](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.git-signing.sh)
+- [GitHub CLI](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.github.sh)
+- [Kubectl](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.kubectl.sh)
+- [MongoDB](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.mongo.sh)
+- [Nest](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.nest.sh)
+- [Network](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.network.sh)
+- [NPM](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.npm.sh)
+- [Python](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.python.sh)
+- [Redis](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.redis.sh)
+- [Theme](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.theme.sh)
+- [VSCode](https://github.com/Avivbens/shell-config/tree/HEAD/zsh/extends/.zshrc.extends.vscode.sh)
 
 ## Examples
 
