@@ -2,10 +2,17 @@ import { Command, CommandRunner } from 'nest-commander'
 import { mkdir, readdir, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { copyToClipboard, openUrl, runInteractive } from '@common/utils'
 import { CheckUpdateService } from '@services/check-update.service'
 import { InjectLogger, LoggerService } from '@services/logger'
-import type { AvailableActionIds } from './config/constants.config'
-import { GIT_PROFILES_TARGET, HELP_BOX_MESSAGE, NPM_PROFILES_TARGET } from './config/constants.config'
+import type { AvailableActionIds, KeySource } from './config/constants.config'
+import {
+    ADD_KEY_TO_GITHUB_MESSAGE,
+    GITHUB_NEW_SSH_KEY_URL,
+    GIT_PROFILES_TARGET,
+    HELP_BOX_MESSAGE,
+    NPM_PROFILES_TARGET,
+} from './config/constants.config'
 import {
     ASK_FOR_ARTIFACTORY_KEY_PROMPT,
     ASK_FOR_CUSTOM_REGISTRY_AUTH_PROMPT,
@@ -14,10 +21,21 @@ import {
     ASK_FOR_GIT_KEY_PROMPT,
     ASK_FOR_NAME_PROMPT,
     ASK_FOR_PROFILE_NAME_PROMPT,
+    CONFIRM_REPLACE_KEY_PROMPT,
     SELECT_ACTION_PROMPT,
+    SELECT_GIT_PROFILE_PROMPT,
+    SELECT_KEY_SOURCE_PROMPT,
 } from './config/inputs.config'
 import { activateGitProfile } from './git-profile'
 import { linkProfile } from './link-profile'
+import {
+    isSshKey,
+    listGitProfiles,
+    readSigningKey,
+    setSshFormat,
+    setUpSigningKey,
+    signingKeyPath,
+} from './ssh-signing-key'
 import type { TemplateValues } from './template-handle/models/replacement.enum'
 import { ReplacementTemplate } from './template-handle/models/replacement.enum'
 import { replaceInTemplate } from './template-handle/replace-in-template'
@@ -55,6 +73,11 @@ export class AssetsCommand extends CommandRunner {
 
     private async actionMachine(nextSelection: AvailableActionIds) {
         try {
+            if (nextSelection === 'set_up_ssh_signing_key') {
+                await this.setUpKeyForExistingProfile()
+                return
+            }
+
             const profileName = await ASK_FOR_PROFILE_NAME_PROMPT()
 
             const isExistChecker = async (dirPath: string): Promise<boolean> => {
@@ -113,7 +136,12 @@ export class AssetsCommand extends CommandRunner {
                         return
                     }
 
-                    const newFileContent = await this.askForGitProfileConfig(profileName)
+                    const name = await ASK_FOR_NAME_PROMPT()
+                    const email = await ASK_FOR_EMAIL_PROMPT()
+                    const keySource = await SELECT_KEY_SOURCE_PROMPT()
+                    const gitKey = await this.askForGitKey(keySource, profileName)
+
+                    const newFileContent = await this.fillGitProfile(name, email, gitKey)
                     await this.mkdirIfNotExists(GIT_PROFILES_TARGET)
 
                     const filePath = `${GIT_PROFILES_TARGET}/${profileName}`
@@ -121,7 +149,16 @@ export class AssetsCommand extends CommandRunner {
                         encoding: 'utf-8',
                     })
 
+                    const isSsh = isSshKey(gitKey)
+                    if (isSsh) {
+                        await setSshFormat(filePath)
+                    }
+
                     await activateGitProfile(profileName, homedir())
+
+                    if (keySource === 'create') {
+                        await this.setUpKey(profileName)
+                    }
 
                     break
                 }
@@ -135,11 +172,68 @@ export class AssetsCommand extends CommandRunner {
         }
     }
 
-    private async askForGitProfileConfig(profileName: string): Promise<string> {
-        const name = await ASK_FOR_NAME_PROMPT()
-        const email = await ASK_FOR_EMAIL_PROMPT()
-        const gitKey = await ASK_FOR_GIT_KEY_PROMPT(profileName)
+    private async setUpKeyForExistingProfile(): Promise<void> {
+        const profileNames = await listGitProfiles(GIT_PROFILES_TARGET)
+        if (profileNames.length === 0) {
+            this.logger.error('There is no git profile yet. Create one first.')
+            return
+        }
 
+        const profileName = await SELECT_GIT_PROFILE_PROMPT(profileNames)
+        const canUseKey = await this.confirmKeyChange(profileName)
+        if (!canUseKey) {
+            return
+        }
+
+        await this.setUpKey(profileName)
+    }
+
+    private async confirmKeyChange(profileName: string): Promise<boolean> {
+        const currentKey = await readSigningKey(`${GIT_PROFILES_TARGET}/${profileName}`)
+        const ownKey = `${signingKeyPath(profileName, homedir())}.pub`
+        if (!currentKey || currentKey === ownKey) {
+            return true
+        }
+
+        return await CONFIRM_REPLACE_KEY_PROMPT(profileName, currentKey)
+    }
+
+    private async setUpKey(profileName: string): Promise<void> {
+        try {
+            const publicKey = await setUpSigningKey(profileName, homedir(), runInteractive)
+            await this.addKeyToGitHub(publicKey)
+        } catch (error) {
+            this.logger.error(`The signing key of ${profileName} is not set up: ${error.message}`)
+        }
+    }
+
+    private async addKeyToGitHub(publicKey: string): Promise<void> {
+        try {
+            await copyToClipboard(publicKey)
+            console.log('The public key is in the clipboard.')
+        } catch (error) {
+            this.logger.debug(`Error copyToClipboard, error: ${error.stack}`)
+            console.log(`Copy this public key:\n${publicKey}`)
+        }
+
+        console.log(ADD_KEY_TO_GITHUB_MESSAGE)
+
+        try {
+            await openUrl(GITHUB_NEW_SSH_KEY_URL)
+        } catch (error) {
+            this.logger.debug(`Error openUrl, error: ${error.stack}`)
+        }
+    }
+
+    private async askForGitKey(keySource: KeySource, profileName: string): Promise<string> {
+        if (keySource !== 'existing') {
+            return ''
+        }
+
+        return await ASK_FOR_GIT_KEY_PROMPT(profileName)
+    }
+
+    private async fillGitProfile(name: string, email: string, gitKey: string): Promise<string> {
         const filePath = 'assets/.gitconfig.template'
         const replacementObject: TemplateValues = {
             [ReplacementTemplate.FULL_NAME]: name,
