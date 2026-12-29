@@ -1,4 +1,4 @@
-import { access, mkdir, readFile, readdir } from 'node:fs/promises'
+import { access, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { runInteractive } from '@common/utils'
 import { execFilePromise } from '@common/utils'
@@ -88,19 +88,60 @@ async function ensureSigningKey(keyPath: string, profileName: string, run: RunIn
     }
 }
 
+/** Git names the signer of a commit by the email that the allowed signers file gives its key */
+async function readEmail(profilePath: string): Promise<string> {
+    const email = await readSetting(profilePath, 'user.email')
+    if (!email) {
+        throw new Error(
+            `${profilePath} has no user.email. Add it with: git config --file "${profilePath}" user.email <email>`,
+        )
+    }
+
+    return email
+}
+
+async function readText(path: string): Promise<string> {
+    try {
+        return await readFile(path, 'utf-8')
+    } catch (error) {
+        if (error.code === 'ENOENT') {
+            return ''
+        }
+
+        throw error
+    }
+}
+
+/** Git shows a commit as unsigned when this file lacks its key. A key has one line, so a new email replaces it and the keys of other profiles stay */
+async function trustSigningKey(signersPath: string, publicKey: string, email: string): Promise<void> {
+    const keyFields = publicKey.split(' ').slice(0, 2).join(' ')
+    const content = await readText(signersPath)
+    const lines = content.split('\n').filter((line) => line.length > 0)
+    const otherLines = lines.filter((line) => !line.includes(keyFields))
+    const nextLines = [...otherLines, `${email} namespaces="git" ${keyFields}`]
+
+    await writeFile(signersPath, `${nextLines.join('\n')}\n`, 'utf-8')
+}
+
 /** The profile changes last, because git stops every commit when the key does not work */
 export async function setUpSigningKey(profileName: string, home: string, run: RunInteractive): Promise<string> {
     const keyPath = signingKeyPath(profileName, home)
     const publicKeyPath = `${keyPath}.pub`
+    const signersPath = join(home, '.ssh', 'git', 'allowed_signers')
     const profilePath = join(home, '.gitprofiles', profileName)
+    const email = await readEmail(profilePath)
 
     await ensureSigningKey(keyPath, profileName, run)
     await run(SSH_ADD, ['--apple-use-keychain', keyPath])
 
+    const publicKeyText = await readFile(publicKeyPath, 'utf-8')
+    const publicKey = publicKeyText.trim()
+    await trustSigningKey(signersPath, publicKey, email)
+
     await writeSetting(profilePath, 'user.signingkey', publicKeyPath)
     await setSshFormat(profilePath)
     await writeSetting(profilePath, 'commit.gpgsign', 'true')
+    await writeSetting(profilePath, 'gpg.ssh.allowedSignersFile', signersPath)
 
-    const publicKey = await readFile(publicKeyPath, 'utf-8')
-    return publicKey.trim()
+    return publicKey
 }
