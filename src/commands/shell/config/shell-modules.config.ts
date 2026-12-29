@@ -17,6 +17,11 @@ export const SHELL_MODULES_OPTIONS: IShellModule[] = [
         description: 'Git worktree helpers (gwa, gwn, gws, gwr, gwcd)',
     },
     {
+        name: 'Git Signing',
+        path: `${EXTENDS_MODULES_DIR_PATH}/.zshrc.extends.git-signing.sh`,
+        description: 'Load the SSH signing keys in ~/.ssh/git from the Keychain',
+    },
+    {
         name: 'VSCode',
         path: `${EXTENDS_MODULES_DIR_PATH}/.zshrc.extends.vscode.sh`,
         description: 'VSCode aliases and functions',
