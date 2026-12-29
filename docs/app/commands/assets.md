@@ -62,7 +62,10 @@ Select **Set up an SSH signing key for a git profile**, then select the profile.
 1. The command creates a key in `~/.ssh/git/<profile>_signing`. If the key exists, the command uses it again.
 1. Enter a passphrase twice to create the key, and once more to save it in the macOS Keychain.
 1. The command turns on commit signing in that profile only.
+1. The command adds the public key and the email of the profile to `~/.ssh/git/allowed_signers`. Git checks signatures against this file. Without it, `git log --show-signature` shows a signed commit as unsigned.
 1. The command copies the public key and opens the [GitHub page for a new SSH key](https://github.com/settings/ssh/new). Set **Key type** to **Signing Key**, then paste the key.
+
+The setup needs `user.email` in the profile. For a key from an older version, do the setup again for its profile. The command uses the same key and adds it to `~/.ssh/git/allowed_signers`.
 
 The **Git Signing** [shell module](/app/commands/shell) loads the keys in `~/.ssh/git/` from the Keychain when a shell starts. Thus, git does not ask for the passphrase after a restart. To add a key of your own, put the key pair in that folder and save its passphrase:
 
