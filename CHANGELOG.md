@@ -1,3 +1,17 @@
+# [3.1.0](https://github.com/Avivbens/shell-config/compare/v3.0.1...v3.1.0) (2026-12-29)
+
+
+### Bug Fixes
+
+* **apps:** add `AllMyBatteries` ([5a656eb](https://github.com/Avivbens/shell-config/commit/5a656eb803504cb23058e1c59cf75814b90279de))
+* **apps:** install `Docker` with `Colima` ([a7c7072](https://github.com/Avivbens/shell-config/commit/a7c7072edb6b650c937a59dbc7e403af6d221121))
+
+
+### Features
+
+* **assets:** set up an ssh signing key for a git profile ([e730890](https://github.com/Avivbens/shell-config/commit/e7308909482f2b8ca56a312f24abba509ee9c409))
+* **shell:** load git signing keys from the keychain ([dcf9e7f](https://github.com/Avivbens/shell-config/commit/dcf9e7fd241a81ee24d3a09106d87cb26c8e0135))
+
 ## [3.0.1](https://github.com/Avivbens/shell-config/compare/v3.0.0...v3.0.1) (2026-12-17)
 
 
