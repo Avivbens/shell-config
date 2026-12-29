@@ -1,3 +1,10 @@
+## [3.1.1](https://github.com/Avivbens/shell-config/compare/v3.1.0...v3.1.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **assets:** trust the ssh signing key so git can check its signatures ([e26e997](https://github.com/Avivbens/shell-config/commit/e26e9971ee8a73021077b92b29def691f7f62cea))
+
 # [3.1.0](https://github.com/Avivbens/shell-config/compare/v3.0.1...v3.1.0) (2026-12-29)
 
 
